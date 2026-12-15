@@ -5,10 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="manifest" id="fgDynamicManifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="./app-icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="باغ تمرکز">
-    <link rel="apple-touch-icon" id="fgAppleTouchIcon">
+    <link rel="apple-touch-icon" id="fgAppleTouchIcon" sizes="180x180" href="./app-icon-180.png">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#060a12">
     <title>باغ تمرکز | Focus Garden Pro 4.0</title>
@@ -1910,18 +1911,34 @@
 
         <!-- Compact Date + Unified SVG Icon Controls (Wraps cleanly on small mobile screens) -->
         <div class="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap relative">
-            <div class="hidden sm:flex items-center gap-1 bg-slate-900/75 border border-white/10 rounded-2xl p-1">
+            <div class="hidden sm:flex items-center gap-1 bg-slate-900/75 border border-white/10 rounded-2xl p-1 relative">
                 <button onclick="changeDate(-1)" class="fg-icon-btn hover:bg-white/10 rounded-xl text-slate-200" aria-label="روز قبل" title="روز قبل">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="m9 18 6-6-6-6"/></svg>
                 </button>
                 <div class="flex items-center gap-1.5 px-1">
-                    <input type="date" id="datePicker" onchange="onDatePick(this.value)" aria-label="انتخاب تاریخ" class="bg-transparent text-xs text-slate-100 focus:outline-none cursor-pointer w-28 sm:w-auto" />
-                    <span id="persianDateDisplay" class="text-xs font-semibold text-emerald-300 border-r border-white/10 pr-2 hidden md:inline">امروز</span>
+                    <input type="hidden" id="datePicker" />
+                    <button type="button" id="persianDatePickerBtn" onclick="toggleHeaderJalaliPicker()" aria-label="انتخاب تاریخ شمسی" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs font-semibold text-emerald-300 cursor-pointer transition">
+                        <span>📅</span>
+                        <span id="persianDateDisplay">امروز</span>
+                    </button>
                 </div>
                 <button onclick="changeDate(1)" class="fg-icon-btn hover:bg-white/10 rounded-xl text-slate-200" aria-label="روز بعد" title="روز بعد">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><path d="m15 18-6-6 6-6"/></svg>
                 </button>
                 <button onclick="goToToday()" class="fluent-btn text-xs bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 px-3 rounded-xl font-semibold">امروز</button>
+
+                <!-- Header Jalali Calendar Popover -->
+                <div id="headerJalaliPopover" class="hidden fixed w-72 bg-slate-950/95 backdrop-blur-xl border border-emerald-400/35 rounded-2xl p-3 shadow-2xl" style="z-index: 9800;">
+                    <div class="flex items-center justify-between mb-2 text-xs">
+                        <button type="button" onclick="shiftHeaderJalaliMonth(-1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">◀</button>
+                        <span id="headerJalaliMonthTitle" class="font-bold text-emerald-300"></span>
+                        <button type="button" onclick="shiftHeaderJalaliMonth(1)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200">▶</button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-bold mb-1">
+                        <div>ش</div><div>ی</div><div>د</div><div>س</div><div>چ</div><div>پ</div><div>ج</div>
+                    </div>
+                    <div id="headerJalaliGrid" class="grid grid-cols-7 gap-1"></div>
+                </div>
             </div>
 
             <!-- Sound Control (Clean SVG Icon + Select + Mixer) -->
@@ -2462,6 +2479,11 @@
                         <span>شروع کاشت در باغچه امروز</span>
                     </button>
 
+                    <button id="manualLogBtn" type="button" onclick="openManualSessionModal()" class="fluent-btn bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs shrink-0" title="ثبت کاری که خارج از تایمر انجام داده‌اید">
+                        <span>📝</span>
+                        <span class="hidden sm:inline">ثبت دستی</span>
+                    </button>
+
                     <button id="pauseBtn" onclick="triggerPauseWithGrace()" class="hidden fluent-btn flex-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold py-3 px-3 rounded-2xl items-center justify-center gap-1.5 text-xs sm:text-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-svg w-4 h-4"><rect x="14" y="3" width="5" height="18" rx="1" />
   <rect x="5" y="3" width="5" height="18" rx="1" /></svg>
@@ -2751,7 +2773,7 @@
                     </div>
 
                     <!-- Interactive Game Tree Inspector Card (Self & Partner Trees) -->
-                    <div id="gardenTreePopover" class="fg-hud-interactive hidden absolute bottom-16 right-3 left-3 sm:left-auto sm:w-96 bg-slate-950/92 backdrop-blur-xl border border-emerald-400/45 rounded-2xl p-3.5 shadow-2xl z-30 flex flex-col gap-2">
+                    <div id="gardenTreePopover" style="z-index: 9990;" class="fg-hud-interactive hidden fixed bottom-4 right-3 left-3 sm:left-auto sm:right-6 sm:w-96 bg-slate-950/95 backdrop-blur-xl border border-emerald-400/55 rounded-2xl p-3.5 shadow-2xl flex flex-col gap-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <div id="popoverEmoji" class="text-3xl shrink-0">🍑</div>
@@ -2780,6 +2802,9 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Quick Tree Chips Strip (Direct Tap to Inspect / Delete) -->
+                <div id="gardenQuickTreeChips" class="flex items-center gap-1.5 flex-wrap mt-2.5 empty:hidden"></div>
 
                 <!-- Quick Stats Bar Inside Garden Card -->
                 <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-white/10 text-center">
@@ -2825,6 +2850,10 @@
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-svg w-4 h-4 text-amber-400"><path d="M12 5v16" />
   <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
                             <span>کلکسیون گیاهان</span>
+                        </button>
+                        <button onclick="switchMainTab('calendar')" id="tabCalendarBtn" class="fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5">
+                            <span>📅</span>
+                            <span>تقویم من</span>
                         </button>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -2935,6 +2964,32 @@
                     <p class="text-xs text-slate-400 mb-3">کلکسیون گونه‌های گیاهی شما و تعداد برداشت ثبت‌شده از هر میوه:</p>
                     <div id="encyclopediaGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto max-h-[260px] pr-1"></div>
                 </div>
+
+                <!-- TAB 4: PERSONAL & PARTNER COMPREHENSIVE CALENDAR -->
+                <div id="tabCalendarContent" class="hidden flex-1 flex flex-col space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div class="flex items-center gap-1 bg-slate-900/75 p-1 rounded-xl border border-white/10">
+                            <button type="button" onclick="setPersonalCalOwner('me')" id="calOwnerBtnMe" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">🌱 من</button>
+                            <button type="button" onclick="setPersonalCalOwner('partner')" id="calOwnerBtnPartner" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5">🤝 هم‌سفر</button>
+                        </div>
+                        <div class="flex items-center gap-1 bg-slate-900/75 p-1 rounded-xl border border-white/10">
+                            <button type="button" onclick="setPersonalCalMode('weekly')" id="calModeBtnWeekly" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5">هفتگی</button>
+                            <button type="button" onclick="setPersonalCalMode('thirty')" id="calModeBtnThirty" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5">۳۰ روز اخیر</button>
+                            <button type="button" onclick="setPersonalCalMode('monthly')" id="calModeBtnMonthly" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950">آرشیو ماهانه</button>
+                        </div>
+                    </div>
+                    <div id="personalCalNav" class="flex items-center justify-between gap-1.5 text-xs">
+                        <button type="button" onclick="shiftPersonalCal(-1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10" title="قبلی">◀</button>
+                        <span id="personalCalPeriodLabel" class="font-bold text-slate-100 px-2 text-center">ماه جاری</span>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="shiftPersonalCal(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10" title="بعدی">▶</button>
+                            <button type="button" onclick="resetPersonalCal()" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px]">امروز</button>
+                        </div>
+                    </div>
+                    <div id="personalCalSummaryBar" class="grid grid-cols-4 gap-2 text-center"></div>
+                    <div id="personalCalendarContainer" class="overflow-y-auto max-h-[240px] pr-0.5"></div>
+                    <div id="personalCalDayDetails" class="bg-slate-900/70 border border-white/10 rounded-2xl p-3 space-y-2"></div>
+                </div>
             </div>
 
         </section>
@@ -2986,6 +3041,94 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- MANUAL OFF-TIMER ACTIVITY LOG MODAL -->
+    <div id="manualSessionModal" class="hidden duo-modal-backdrop fg-sheet-mobile" role="dialog" aria-modal="true" aria-labelledby="manualSessionModalTitle" onclick="if(event.target===this) closeManualSessionModal()">
+        <form onsubmit="submitManualSession(event)" class="fluent-card rounded-3xl p-5 max-w-md w-full border border-indigo-400/40 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">📝</span>
+                    <div>
+                        <h3 id="manualSessionModalTitle" class="text-sm sm:text-base font-bold text-white">ثبت فعالیت خارج از تایمر</h3>
+                        <p class="text-[11px] text-indigo-300">در باغچه، آمار و نوتیفیکیشن هم‌سفر ثبت می‌شود</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeManualSessionModal()" class="text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-white/5" aria-label="بستن">✕</button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label for="manualTaskSelect" class="text-slate-300 block mb-1">اتصال به تسک روز (اختیاری):</label>
+                    <select id="manualTaskSelect" onchange="onManualTaskSelectChange()" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none">
+                        <option value="">— فعالیت آزاد / عنوان جدید —</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="manualTitleInput" class="text-slate-300 block mb-1">عنوان کار یا درس انجام‌شده:</label>
+                    <input type="text" id="manualTitleInput" required placeholder="مثلاً: مطالعه فصل ۳ زیست یا تمرین پروژه" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="manualCategorySelect" class="text-slate-300 block mb-1">دسته‌بندی:</label>
+                        <select id="manualCategorySelect" class="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-white focus:outline-none">
+                            <option value="study">🟣 مطالعه درسی</option>
+                            <option value="book">🟢 کتاب‌خوانی</option>
+                            <option value="work">🔵 پروژه و کار</option>
+                            <option value="skill">🟠 مهارت و ورزش</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="manualDurationSelect" class="text-slate-300 block mb-1">مدت زمان (دقیقه):</label>
+                        <select id="manualDurationSelect" onchange="document.getElementById('manualCustomDurWrap').classList.toggle('hidden', this.value !== 'custom')" class="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-emerald-300 focus:outline-none">
+                            <option value="15">🍓 ۱۵ دقیقه</option>
+                            <option value="20">🫐 ۲۰ دقیقه</option>
+                            <option value="30">🍇 ۳۰ دقیقه</option>
+                            <option value="45">🍎 ۴۵ دقیقه</option>
+                            <option value="60" selected>🍑 ۶۰ دقیقه</option>
+                            <option value="75">🍌 ۷۵ دقیقه</option>
+                            <option value="90">🌟 ۹۰ دقیقه</option>
+                            <option value="custom">✏️ مقدار دلخواه...</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="manualCustomDurWrap" class="hidden">
+                    <label for="manualCustomDurationInput" class="text-slate-300 block mb-1">مدت دلخواه (۵ تا ۳۰۰ دقیقه):</label>
+                    <input type="number" id="manualCustomDurationInput" min="5" max="300" value="40" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none" dir="ltr" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label for="manualDateInput" class="text-slate-300 block mb-1">تاریخ:</label>
+                        <input type="date" id="manualDateInput" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-white focus:outline-none" dir="ltr" />
+                    </div>
+                    <div>
+                        <label for="manualTimeInput" class="text-slate-300 block mb-1">ساعت انجام:</label>
+                        <input type="time" id="manualTimeInput" required class="w-full bg-slate-900 border border-white/10 rounded-xl px-2.5 py-2 text-white focus:outline-none" dir="ltr" />
+                    </div>
+                </div>
+                <div>
+                    <label class="text-slate-300 block mb-1">کیفیت تمرکز (۱ تا ۵ ستاره):</label>
+                    <div id="manualRatingSelector" class="flex items-center gap-2 text-xl cursor-pointer">
+                        <span onclick="setManualRating(1)">⭐</span>
+                        <span onclick="setManualRating(2)">⭐</span>
+                        <span onclick="setManualRating(3)">⭐</span>
+                        <span onclick="setManualRating(4)">⭐</span>
+                        <span onclick="setManualRating(5)">⭐</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="manualQuantityInput" placeholder="کمیت (مثلاً ۳۰ تست / ۲۰ صفحه)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none" />
+                    <input type="text" id="manualNoteInput" placeholder="یادداشت کوتاه (اختیاری)" class="w-full bg-slate-900 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none" />
+                </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+                <button type="submit" class="fluent-btn flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs">
+                    🌳 ثبت در باغچه و اعلان‌ها
+                </button>
+                <button type="button" onclick="closeManualSessionModal()" class="fluent-btn bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 px-4 rounded-xl text-xs">
+                    انصراف
+                </button>
+            </div>
+        </form>
     </div>
 
     <canvas id="pipCanvas" width="640" height="300" style="display:none"></canvas>
@@ -3943,6 +4086,7 @@
             vp.__fgCamBound = true;
 
             vp.addEventListener('pointerdown', (e) => {
+                if (window.FocusIsland3DRendererInstance && e.target.closest('#garden3dCanvasHost')) return;
                 if (e.target.closest('.fg-hud-interactive, .fg-island-floating-bar, #gardenFullscreenHudTop, #gardenTreePopover, button, input')) return;
                 __gardenPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -4480,22 +4624,34 @@
                 </g>
             `;
 
-            // Milestone Windmill on Upper Terrace (0,1) (when >=2 trees or >=25% goal)
-            if (goalPct >= 25 || dayTrees.length >= 2) {
-                const wmX = originX + (0 - 1) * dx, wmY = originY + (0 + 1) * dy - 30;
-                propsHtml += `
-                    <g transform="translate(${wmX}, ${wmY - 12})">
-                        <ellipse cx="-8" cy="18" rx="20" ry="7" fill="rgba(15,23,42,0.24)"/>
-                        <polygon points="-11,16 11,16 7,-26 -7,-26" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.1"/>
-                        <polygon points="-10,-26 10,-26 0,-38" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="0.9"/>
-                        <g transform="translate(0, -21)" class="fg-windmill-blades">
-                            <rect x="-2" y="-22" width="4" height="44" rx="1.5" fill="#fef3c7" stroke="#d97706" stroke-width="0.7"/>
-                            <rect x="-22" y="-2" width="44" height="4" rx="1.5" fill="#fef3c7" stroke="#d97706" stroke-width="0.7"/>
-                            <circle cx="0" cy="0" r="3.5" fill="#475569"/>
-                        </g>
+            // Permanent Windmill Landmark on Upper Terrace (0,1)
+            const wmX = originX + (0 - 1) * dx, wmY = originY + (0 + 1) * dy - 30;
+            propsHtml += `
+                <g transform="translate(${wmX}, ${wmY - 12})">
+                    <ellipse cx="-8" cy="18" rx="22" ry="8" fill="rgba(15,23,42,0.24)"/>
+                    <ellipse cx="0" cy="16" rx="15" ry="6.5" fill="#94a3b8" stroke="#cbd5e1" stroke-width="0.9"/>
+                    <polygon points="-11,15 11,15 7,-26 -7,-26" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+                    <rect x="-3" y="4" width="6" height="10" rx="2.5" fill="#78350f"/>
+                    <circle cx="0" cy="-10" r="3.4" fill="#fef08a" stroke="#f59e0b" stroke-width="0.8"/>
+                    <polygon points="-10,-26 10,-26 0,-39" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="0.9"/>
+                    <g transform="translate(0, -21)" class="fg-windmill-blades">
+                        <rect x="-2" y="-22" width="4" height="44" rx="1.5" fill="#fef3c7" stroke="#d97706" stroke-width="0.7"/>
+                        <rect x="-22" y="-2" width="44" height="4" rx="1.5" fill="#fef3c7" stroke="#d97706" stroke-width="0.7"/>
+                        <circle cx="0" cy="0" r="3.5" fill="#475569"/>
                     </g>
-                `;
-            }
+                </g>
+            `;
+            // Subtle shoreline stepping stones & wildflower accents near river bend
+            const stnX = originX + (1 - 4) * dx, stnY = originY + (1 + 4) * dy;
+            propsHtml += `
+                <g transform="translate(${stnX}, ${stnY})" opacity="0.9">
+                    <ellipse cx="-16" cy="-4" rx="6" ry="3" fill="#cbd5e1"/>
+                    <ellipse cx="-2" cy="2" rx="5.5" ry="2.8" fill="#e2e8f0"/>
+                    <ellipse cx="12" cy="7" rx="5" ry="2.5" fill="#cbd5e1"/>
+                    <circle cx="-24" cy="4" r="2.6" fill="#f472b6"/>
+                    <circle cx="22" cy="-3" r="2.4" fill="#fde047"/>
+                </g>
+            `;
 
             // Milestone Cozy Bench on Garden Bank (3,4) (when >=4 trees or >=50% goal)
             if (goalPct >= 50 || dayTrees.length >= 4) {
@@ -4539,6 +4695,17 @@
             }
 
             __renderedGardenTrees = new Map();
+            const chipsEl = document.getElementById('gardenQuickTreeChips');
+            if (chipsEl) {
+                chipsEl.innerHTML = dayTrees.map(t => {
+                    const isP = t._owner === 'partner';
+                    const isW = t.status === 'withered';
+                    const chipCls = isW
+                        ? 'bg-stone-800/80 border-stone-500/40 text-stone-300'
+                        : (isP ? 'bg-sky-500/15 border-sky-400/35 text-sky-200' : 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200');
+                    return `<button type="button" onclick="openGardenPopover('${esc(t.id)}')" class="text-[11px] px-2.5 py-1 rounded-xl border ${chipCls} hover:brightness-110 transition flex items-center gap-1"><span>${isW ? '🥀' : esc(t.emoji || '🌳')}</span><span class="truncate max-w-[110px]">${esc(t.taskTitle || 'تمرکز')}</span><span class="opacity-75">(${toPersianNum(t.duration || 25)}د)</span></button>`;
+                }).join('');
+            }
 
             if (dayTrees.length === 0) {
                 treesLayer.innerHTML = '';
@@ -4700,7 +4867,7 @@
                 openGardenPopover(treeId, svgP.x, svgP.y);
                 return;
             }
-            const item = state.history.find(h => h.id === treeId);
+            const item = state.history.find(h => String(h.id) === String(treeId));
             if (!item) return;
 
             dragState = {
@@ -4721,7 +4888,7 @@
             const cam = document.getElementById('gardenCameraGroup');
             const svgP = screenToSvgCoords(cam, e.clientX, e.clientY);
 
-            if (Math.abs(svgP.x - dragState.startX) > 6 || Math.abs(svgP.y - dragState.startY) > 6) {
+            if (Math.abs(svgP.x - dragState.startX) > 12 || Math.abs(svgP.y - dragState.startY) > 12) {
                 dragState.moved = true;
             }
 
@@ -4741,7 +4908,7 @@
             window.removeEventListener('pointerup', onTreeDragEnd);
             window.removeEventListener('pointercancel', onTreeDragEnd);
 
-            const item = state.history.find(h => h.id === dragState.treeId);
+            const item = state.history.find(h => String(h.id) === String(dragState.treeId));
             if (dragState.moved && item) {
                 item.customX = dragState.currentX;
                 item.customY = dragState.currentY;
@@ -4784,10 +4951,15 @@
         }
 
         function openGardenPopover(historyId, treeX, treeY) {
-            const item = state.history.find(h => String(h.id) === String(historyId)) || __renderedGardenTrees.get(String(historyId));
+            let item = state.history.find(h => String(h.id) === String(historyId)) || __renderedGardenTrees.get(String(historyId));
+            if (!item && typeof getPartnerCloudSnapshot === 'function') {
+                const pHist = getPartnerCloudSnapshot().history || [];
+                const foundP = pHist.find(h => String(h.id) === String(historyId));
+                if (foundP) item = { ...foundP, _owner: 'partner', _ownerName: typeof getPartnerDisplayName === 'function' ? getPartnerDisplayName() : 'هم‌سفر' };
+            }
             if (!item) return;
 
-            if (treeX !== undefined && treeY !== undefined) triggerGardenSparkle(treeX, treeY);
+            try { if (treeX !== undefined && treeY !== undefined) triggerGardenSparkle(treeX, treeY); } catch (e) {}
 
             const isPartner = item._owner === 'partner';
             const cat = CATEGORIES[item.category] || CATEGORIES.study;
@@ -4801,8 +4973,27 @@
                     ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/40'
                     : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40';
             }
-            document.getElementById('popoverTask').textContent = item.taskTitle || 'تمرکز آزاد';
-            document.getElementById('popoverMeta').textContent = `${cat.label} • ساعت ${item.timestamp || 'امروز'}`;
+            document.getElementById('popoverTask').textContent = (item.taskTitle || 'تمرکز آزاد') + (item.isManual ? ' (ثبت دستی 📝)' : '');
+            let partInfo = '';
+            let datePart = 'امروز';
+            try {
+                const matchedTask = !isPartner && Array.isArray(state.tasks)
+                    ? state.tasks.find(t => t.title === item.taskTitle && t.date === (item.date || state.selectedDate))
+                    : null;
+                if (matchedTask && (matchedTask.targetParts || 1) > 1) {
+                    const sameTaskTrees = state.history
+                        .filter(h => h.date === matchedTask.date && h.taskTitle === matchedTask.title && h.status === 'alive')
+                        .slice()
+                        .reverse();
+                    const pIdx = sameTaskTrees.findIndex(h => String(h.id) === String(item.id));
+                    const partNum = pIdx >= 0 ? pIdx + 1 : Math.min((matchedTask.harvestedFruits || []).length, matchedTask.targetParts);
+                    partInfo = ` • پارت ${toPersianNum(Math.max(1, partNum))} از ${toPersianNum(matchedTask.targetParts)}`;
+                }
+                if (item.date) {
+                    datePart = new Date(item.date + 'T12:00:00').toLocaleDateString('fa-IR', { day: 'numeric', month: 'short' });
+                }
+            } catch (e) {}
+            document.getElementById('popoverMeta').textContent = `${cat.label}${partInfo} • ${datePart} • ساعت ${item.timestamp || 'ثبت‌شده'}`;
 
             const noteBox = document.getElementById('popoverStudyNoteBox');
             if (item.rating || item.quantityLog || item.studyNote) {
@@ -5097,8 +5288,8 @@
             if (raw) {
                 try {
                     const parsed = JSON.parse(raw);
-                    state.tasks = parsed.tasks || [];
-                    state.history = parsed.history || [];
+                    state.tasks = (parsed.tasks || []).map((t, i) => t && t.id ? t : { ...t, id: 'task_mig_' + i + '_' + Date.now() });
+                    state.history = (parsed.history || []).map((h, i) => h && h.id ? h : { ...h, id: 'h_mig_' + i + '_' + Date.now() });
                     state.distractions = parsed.distractions || [];
                     state.tombstones = parsed.tombstones || {};
                     state.elixirs = typeof parsed.elixirs === 'number' ? parsed.elixirs : 1;
@@ -5914,6 +6105,156 @@
             drawPiPCanvas();
             if (typeof duoOnSessionEnd === 'function') duoOnSessionEnd('completed', newTree);
             fireEndSessionNotification(newTree);
+        }
+
+        let manualModalRating = 5;
+        function setManualRating(r) {
+            manualModalRating = r;
+            const stars = document.querySelectorAll('#manualRatingSelector span');
+            stars.forEach((s, idx) => {
+                s.style.opacity = idx < r ? '1' : '0.3';
+            });
+        }
+
+        function getSpeciesForDuration(mins) {
+            const keys = Object.keys(DURATION_TIERS).map(Number).sort((a, b) => a - b);
+            let chosenKey = keys[0];
+            for (const k of keys) {
+                if (mins >= k) chosenKey = k;
+            }
+            const tier = DURATION_TIERS[chosenKey] || DURATION_TIERS[60];
+            return tier.species[0];
+        }
+
+        function openManualSessionModal(preselectTaskId = '') {
+            const modal = document.getElementById('manualSessionModal');
+            if (!modal) return;
+            const taskSel = document.getElementById('manualTaskSelect');
+            const dayTasks = state.tasks.filter(t => t.date === state.selectedDate);
+            taskSel.innerHTML = '<option value="">— فعالیت آزاد / عنوان جدید —</option>' +
+                dayTasks.map(t => `<option value="${esc(t.id)}">${esc(t.title)} (${toPersianNum((t.harvestedFruits || []).length)}/${toPersianNum(t.targetParts || 1)} پارت)</option>`).join('');
+
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('manualDateInput').value = state.selectedDate || getTodayStr();
+            document.getElementById('manualTimeInput').value = `${hh}:${mm}`;
+            document.getElementById('manualQuantityInput').value = '';
+            document.getElementById('manualNoteInput').value = '';
+            document.getElementById('manualCustomDurWrap').classList.add('hidden');
+            setManualRating(5);
+
+            if (preselectTaskId) {
+                taskSel.value = preselectTaskId;
+                onManualTaskSelectChange();
+            } else {
+                taskSel.value = '';
+                document.getElementById('manualTitleInput').value = '';
+                document.getElementById('manualCategorySelect').value = 'study';
+                document.getElementById('manualDurationSelect').value = String(state.selectedDuration || 60);
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function onManualTaskSelectChange() {
+            const taskId = document.getElementById('manualTaskSelect').value;
+            if (!taskId) return;
+            const task = state.tasks.find(t => t.id === taskId);
+            if (!task) return;
+            document.getElementById('manualTitleInput').value = task.title;
+            document.getElementById('manualCategorySelect').value = task.category || 'study';
+            const durSel = document.getElementById('manualDurationSelect');
+            const customWrap = document.getElementById('manualCustomDurWrap');
+            if (DURATION_TIERS[task.targetDuration]) {
+                durSel.value = String(task.targetDuration);
+                customWrap.classList.add('hidden');
+            } else {
+                durSel.value = 'custom';
+                customWrap.classList.remove('hidden');
+                document.getElementById('manualCustomDurationInput').value = task.targetDuration || 45;
+            }
+        }
+
+        function closeManualSessionModal() {
+            const modal = document.getElementById('manualSessionModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function submitManualSession(e) {
+            e.preventDefault();
+            const taskId = document.getElementById('manualTaskSelect').value;
+            const title = (document.getElementById('manualTitleInput').value || '').trim();
+            const category = document.getElementById('manualCategorySelect').value || 'study';
+            const durChoice = document.getElementById('manualDurationSelect').value;
+            const duration = durChoice === 'custom'
+                ? Math.max(5, Math.min(300, parseInt(document.getElementById('manualCustomDurationInput').value, 10) || 30))
+                : (parseInt(durChoice, 10) || 60);
+            const dateStr = document.getElementById('manualDateInput').value || state.selectedDate || getTodayStr();
+            const timeStr = document.getElementById('manualTimeInput').value || '12:00';
+            const quantityLog = (document.getElementById('manualQuantityInput').value || '').trim();
+            const studyNote = (document.getElementById('manualNoteInput').value || '').trim();
+
+            if (!title) { showToast('لطفاً عنوان فعالیت را وارد کنید.', 'amber'); return; }
+
+            const species = getSpeciesForDuration(duration);
+            const endDt = new Date(`${dateStr}T${timeStr}:00`);
+            const validEnd = isNaN(endDt.getTime()) ? new Date() : endDt;
+            const startDt = new Date(validEnd.getTime() - duration * 60000);
+
+            if (taskId) {
+                const linkedTask = state.tasks.find(t => t.id === taskId);
+                if (linkedTask) {
+                    linkedTask.harvestedFruits = linkedTask.harvestedFruits || [];
+                    linkedTask.harvestedFruits.push(species.emoji);
+                    if (linkedTask.harvestedFruits.length >= (linkedTask.targetParts || 1)) {
+                        linkedTask.completed = true;
+                    }
+                    linkedTask.updatedAt = Date.now();
+                }
+            }
+
+            if (duration >= 90) {
+                state.elixirs = (state.elixirs || 0) + 1;
+                showToast('🧪 پاداش پارت ۹۰ دقیقه‌ای: ۱ اکسیر حیات دریافت کردید!', 'indigo');
+            }
+
+            const newTree = {
+                id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                date: dateStr,
+                duration: duration,
+                speciesId: species.id,
+                speciesName: species.name,
+                emoji: species.emoji,
+                category: category,
+                taskTitle: title,
+                status: 'alive',
+                rating: manualModalRating || 5,
+                quantityLog: quantityLog,
+                studyNote: studyNote,
+                isManual: true,
+                startedAt: startDt.toISOString(),
+                endedAt: validEnd.toISOString(),
+                updatedAt: Date.now(),
+                hourNum: validEnd.getHours(),
+                timestamp: validEnd.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            state.history.unshift(newTree);
+            if (state.selectedDate !== dateStr) {
+                state.selectedDate = dateStr;
+                updateDateUI();
+            }
+            saveData();
+            closeManualSessionModal();
+            playChime('plant');
+            renderAllStatsAndLists();
+            triggerCelebrationConfetti();
+            openGardenPopover(newTree.id);
+            if (typeof duoOnSessionEnd === 'function') duoOnSessionEnd('completed', newTree, { isManual: true });
+            if (typeof notifyDuoEvent === 'function') {
+                notifyDuoEvent(species.emoji, 'ثبت فعالیت خارج از تایمر', `${title} (${toPersianNum(duration)} دقیقه)`, 'emerald');
+            }
+            showToast(`${species.emoji} فعالیت «${title}» در باغچه و اعلان‌ها ثبت شد!`, 'emerald');
         }
 
         function resetSessionUI() {
@@ -8188,15 +8529,100 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         function updateDateUI() {
-            document.getElementById('datePicker').value = state.selectedDate;
+            const dp = document.getElementById('datePicker');
+            if (dp) dp.value = state.selectedDate;
             const today = getTodayStr();
             const dateObj = new Date(state.selectedDate + 'T12:00:00');
-            const persianFormatted = dateObj.toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' });
+            const persianFormatted = dateObj.toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             const label = state.selectedDate === today ? `امروز (${persianFormatted})` : persianFormatted;
-            document.getElementById('persianDateDisplay').textContent = label;
-            document.getElementById('selectedDateHeaderBadge').textContent = label;
+            const pDisp = document.getElementById('persianDateDisplay');
+            if (pDisp) pDisp.textContent = label;
+            const hdrBadge = document.getElementById('selectedDateHeaderBadge');
+            if (hdrBadge) hdrBadge.textContent = label;
             closeGardenPopover();
+            if (typeof renderHeaderJalaliPicker === 'function') {
+                const pop = document.getElementById('headerJalaliPopover');
+                if (pop && !pop.classList.contains('hidden')) renderHeaderJalaliPicker();
+            }
         }
+
+        let headerJalaliMonthOffset = 0;
+        function toggleHeaderJalaliPicker() {
+            const pop = document.getElementById('headerJalaliPopover');
+            const btn = document.getElementById('persianDatePickerBtn');
+            if (!pop) return;
+            const willOpen = pop.classList.contains('hidden');
+            pop.classList.toggle('hidden');
+            if (willOpen) {
+                if (btn) {
+                    const r = btn.getBoundingClientRect();
+                    const leftPos = Math.max(8, Math.min(window.innerWidth - 296, r.right - 288));
+                    pop.style.top = Math.min(window.innerHeight - 320, r.bottom + 8) + 'px';
+                    pop.style.left = leftPos + 'px';
+                }
+                const selP = getPersianParts(new Date(state.selectedDate + 'T12:00:00'));
+                const curP = getPersianParts(new Date());
+                headerJalaliMonthOffset = (selP.y * 12 + selP.m) - (curP.y * 12 + curP.m);
+                renderHeaderJalaliPicker();
+            }
+        }
+
+        function shiftHeaderJalaliMonth(dir) {
+            headerJalaliMonthOffset += dir;
+            renderHeaderJalaliPicker();
+        }
+
+        function renderHeaderJalaliPicker() {
+            const titleEl = document.getElementById('headerJalaliMonthTitle');
+            const gridEl = document.getElementById('headerJalaliGrid');
+            if (!titleEl || !gridEl) return;
+
+            const now = new Date();
+            const curP = getPersianParts(now);
+            const targetIndex = (curP.y * 12 + (curP.m - 1)) + headerJalaliMonthOffset;
+            const targetY = Math.floor(targetIndex / 12);
+            const targetM = (targetIndex % 12) + 1;
+
+            let probe = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (headerJalaliMonthOffset * 30), 12);
+            for (let g = 0; g < 400; g++) {
+                const pp = getPersianParts(probe);
+                const idx = pp.y * 12 + (pp.m - 1);
+                if (idx === targetIndex) break;
+                probe.setDate(probe.getDate() + (idx < targetIndex ? 15 : -15));
+            }
+            while (getPersianParts(probe).d > 1) probe.setDate(probe.getDate() - 1);
+
+            titleEl.textContent = probe.toLocaleDateString('fa-IR-u-ca-persian', { month: 'long', year: 'numeric' });
+            const firstWeekday = (probe.getDay() + 1) % 7;
+            const todayStr = getTodayStr();
+            let html = '';
+            for (let i = 0; i < firstWeekday; i++) html += '<div></div>';
+
+            const cursor = new Date(probe);
+            while (true) {
+                const pp = getPersianParts(cursor);
+                if (pp.y !== targetY || pp.m !== targetM) break;
+                const dStr = getLocalDateStr(cursor);
+                const hasData = state.history.some(h => h.date === dStr && h.status === 'alive');
+                const isSel = dStr === state.selectedDate;
+                const isToday = dStr === todayStr;
+                const cls = isSel
+                    ? 'bg-emerald-500 text-slate-950 font-bold'
+                    : (isToday ? 'bg-sky-500/25 text-sky-200 border border-sky-400/50 font-bold'
+                    : (hasData ? 'bg-emerald-900/45 text-emerald-200 hover:bg-emerald-800/60' : 'text-slate-300 hover:bg-white/10'));
+                html += `<button type="button" onclick="onDatePick('${esc(dStr)}'); document.getElementById('headerJalaliPopover').classList.add('hidden');" class="h-8 rounded-lg text-xs transition ${cls}">${toPersianNum(pp.d)}</button>`;
+                cursor.setDate(cursor.getDate() + 1);
+            }
+            gridEl.innerHTML = html;
+        }
+
+        document.addEventListener('click', (e) => {
+            const pop = document.getElementById('headerJalaliPopover');
+            if (!pop || pop.classList.contains('hidden')) return;
+            if (!e.target.closest('#headerJalaliPopover') && !e.target.closest('#persianDatePickerBtn')) {
+                pop.classList.add('hidden');
+            }
+        });
 
         function changeDate(offsetDays) {
             state.selectedDate = getOffsetDateStr(state.selectedDate, offsetDays);
@@ -8326,6 +8752,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-action="manual-log-task" data-id="${esc(task.id)}" class="fluent-btn text-xs px-2.5 rounded-xl font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-400/30" title="ثبت دستی یک پارت انجام‌شده خارج از تایمر">📝</button>
                             <button type="button" data-action="focus-task" data-id="${esc(task.id)}" class="fluent-btn text-xs px-3 rounded-xl font-bold ${isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">${isSelected ? 'فعال' : 'کاشت'}</button>
                             <button type="button" data-action="delete-task" data-id="${esc(task.id)}" aria-label="حذف تسک" class="fg-icon-btn text-slate-300 hover:text-rose-300 rounded-xl">✕</button>
                         </div>
@@ -8396,18 +8823,379 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         function switchMainTab(tab) {
-            ['tasks', 'greenhouse', 'encyclopedia'].forEach(t => {
+            ['tasks', 'greenhouse', 'encyclopedia', 'calendar'].forEach(t => {
                 const content = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Content');
                 const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn');
+                if (!content || !btn) return;
                 if (t === tab) {
                     content.classList.remove('hidden');
-                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950';
+                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950';
                 } else {
                     content.classList.add('hidden');
-                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/5';
+                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/5';
                 }
             });
-            if (tab !== 'tasks') renderGreenhouseAndStats();
+            if (tab === 'calendar') renderPersonalCalendar();
+            else if (tab !== 'tasks') renderGreenhouseAndStats();
+        }
+
+        let personalCalMode = 'monthly';
+        let personalCalOwner = 'me';
+        let personalCalSelectedDate = '';
+        let personalCalWeekOffset = 0;
+        let personalCalMonthOffset = 0;
+
+        function setPersonalCalOwner(owner) {
+            personalCalOwner = owner === 'partner' ? 'partner' : 'me';
+            const meBtn = document.getElementById('calOwnerBtnMe');
+            const prtBtn = document.getElementById('calOwnerBtnPartner');
+            if (meBtn) {
+                meBtn.className = personalCalOwner === 'me'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5';
+            }
+            if (prtBtn) {
+                prtBtn.className = personalCalOwner === 'partner'
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-500 text-slate-950'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5';
+            }
+            renderPersonalCalendar();
+        }
+
+        function selectPersonalCalDay(dateStr) {
+            personalCalSelectedDate = dateStr;
+            renderPersonalCalendar();
+        }
+
+        function setPersonalCalMode(mode) {
+            personalCalMode = mode;
+            ['weekly', 'thirty', 'monthly'].forEach(m => {
+                const b = document.getElementById('calModeBtn' + m.charAt(0).toUpperCase() + m.slice(1));
+                if (!b) return;
+                b.className = m === mode
+                    ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
+                    : 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/5';
+            });
+            renderPersonalCalendar();
+        }
+
+        function shiftPersonalCal(dir) {
+            if (personalCalMode === 'weekly') personalCalWeekOffset += dir;
+            else if (personalCalMode === 'monthly') personalCalMonthOffset += dir;
+            renderPersonalCalendar();
+        }
+
+        function resetPersonalCal() {
+            personalCalWeekOffset = 0;
+            personalCalMonthOffset = 0;
+            personalCalSelectedDate = getTodayStr();
+            renderPersonalCalendar();
+        }
+
+        function getCalendarDataset() {
+            if (personalCalOwner === 'partner') {
+                const pSnap = typeof getPartnerCloudSnapshot === 'function'
+                    ? getPartnerCloudSnapshot()
+                    : { history: [], tasks: [] };
+                const pName = typeof getPartnerDisplayName === 'function' ? getPartnerDisplayName() : 'هم‌سفر';
+                return {
+                    history: pSnap.history || [],
+                    tasks: pSnap.tasks || [],
+                    dailyGoalMinutes: pSnap.dailyGoalMinutes || 240,
+                    ownerName: pName,
+                    isPartner: true
+                };
+            }
+            return {
+                history: state.history || [],
+                tasks: state.tasks || [],
+                dailyGoalMinutes: state.dailyGoalMinutes || 240,
+                ownerName: typeof getMyDisplayName === 'function' ? getMyDisplayName() : 'من',
+                isPartner: false
+            };
+        }
+
+        function getPersianParts(dateObj) {
+            try {
+                const fmt = new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: 'numeric', day: 'numeric' });
+                const parts = fmt.formatToParts(dateObj);
+                const y = parseInt(parts.find(p => p.type === 'year')?.value || '1405', 10);
+                const m = parseInt(parts.find(p => p.type === 'month')?.value || '1', 10);
+                const d = parseInt(parts.find(p => p.type === 'day')?.value || '1', 10);
+                return { y, m, d };
+            } catch (e) {
+                return { y: 1405, m: dateObj.getMonth() + 1, d: dateObj.getDate() };
+            }
+        }
+
+        function getDayStatsForCalendar(dateStr, dataset) {
+            const srcHist = (dataset && dataset.history) || state.history || [];
+            const trees = srcHist.filter(h => h.date === dateStr && h.status !== 'withered');
+            const mins = trees.reduce((s, h) => s + (h.duration || 0), 0);
+            const emojis = trees.slice(0, 4).map(h => h.emoji || '🌳').join('');
+            return { mins, count: trees.length, emojis };
+        }
+
+        function renderPersonalCalDayDetails(dateStr, dataset) {
+            const box = document.getElementById('personalCalDayDetails');
+            if (!box) return;
+            const dStr = dateStr || state.selectedDate || getTodayStr();
+            const dObj = new Date(dStr + 'T12:00:00');
+            const pFull = dObj.toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const dayTrees = (dataset.history || []).filter(h => (h.date || getTodayStr()) === dStr);
+            const aliveTrees = dayTrees.filter(h => h.status !== 'withered');
+            const totalMins = aliveTrees.reduce((s, h) => s + (h.duration || 0), 0);
+            const dayTasks = (dataset.tasks || []).filter(t => t.date === dStr);
+
+            let treesHtml = '';
+            if (dayTrees.length === 0) {
+                treesHtml = `<div class="text-xs text-slate-400 text-center py-3 border border-dashed border-white/10 rounded-xl">در این تاریخ فعالیتی ثبت نشده است.</div>`;
+            } else {
+                treesHtml = `<div class="space-y-1.5 max-h-[180px] overflow-y-auto pr-0.5">` + dayTrees.map(t => {
+                    const cat = CATEGORIES[t.category] || CATEGORIES.study;
+                    const stars = t.rating ? '⭐'.repeat(t.rating) : '';
+                    const isWithered = t.status === 'withered';
+                    return `
+                        <div class="p-2 rounded-xl bg-slate-950/65 border border-white/10 flex items-start justify-between gap-2 text-xs">
+                            <div class="flex items-start gap-2 min-w-0">
+                                <span class="text-lg shrink-0">${esc(t.emoji || '🌳')}</span>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-100 truncate">
+                                        ${esc(t.taskTitle || 'تمرکز آزاد')}
+                                        ${t.isManual ? '<span class="text-[10px] text-indigo-300 font-normal">(ثبت دستی 📝)</span>' : ''}
+                                        ${isWithered ? '<span class="text-[10px] text-rose-300 font-normal">(خشک‌شده)</span>' : ''}
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">
+                                        ${esc(cat.label)} • ${toPersianNum(t.duration || 25)} دقیقه • ساعت ${esc(t.timestamp || 'ثبت‌شده')}
+                                    </div>
+                                    ${(t.quantityLog || t.studyNote) ? `<div class="text-[10px] text-emerald-300/90 mt-0.5">${esc([t.quantityLog, t.studyNote].filter(Boolean).join(' | '))}</div>` : ''}
+                                </div>
+                            </div>
+                            ${stars ? `<span class="text-[10px] shrink-0">${stars}</span>` : ''}
+                        </div>
+                    `;
+                }).join('') + `</div>`;
+            }
+
+            let tasksHtml = '';
+            if (dayTasks.length > 0) {
+                tasksHtml = `
+                    <div class="pt-1.5 border-t border-white/10">
+                        <div class="text-[11px] font-bold text-slate-300 mb-1">برنامه و تسک‌های این روز (${toPersianNum(dayTasks.length)}):</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${dayTasks.map(tk => {
+                                const done = !!tk.completed;
+                                const parts = `${toPersianNum((tk.harvestedFruits || []).length)}/${toPersianNum(tk.targetParts || 1)}`;
+                                return `<span class="text-[10px] px-2 py-0.5 rounded-lg border ${done ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200' : 'bg-slate-800/80 border-white/10 text-slate-300'}">${done ? '✓' : '○'} ${esc(tk.title)} (${parts})</span>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div>
+                        <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <span>📆 ${esc(pFull)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full ${dataset.isPartner ? 'bg-sky-500/20 text-sky-300' : 'bg-emerald-500/20 text-emerald-300'}">${esc(dataset.ownerName)}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-300 mt-0.5">
+                            مجموع: <span class="text-emerald-300 font-bold">${toPersianNum(totalMins)} دقیقه</span> • ${toPersianNum(aliveTrees.length)} درخت کاشته‌شده
+                        </div>
+                    </div>
+                    ${!dataset.isPartner ? `<button type="button" onclick="onDatePick('${esc(dStr)}')" class="text-[11px] px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-semibold">🌱 باز کردن در باغچه</button>` : ''}
+                </div>
+                ${treesHtml}
+                ${tasksHtml}
+            `;
+        }
+
+        function renderCalSummaryBar(daysList) {
+            const bar = document.getElementById('personalCalSummaryBar');
+            if (!bar) return;
+            const totalMins = daysList.reduce((s, d) => s + d.mins, 0);
+            const totalTrees = daysList.reduce((s, d) => s + d.count, 0);
+            const activeDays = daysList.filter(d => d.mins > 0).length;
+            const bestMins = daysList.reduce((mx, d) => Math.max(mx, d.mins), 0);
+            const hrs = Math.floor(totalMins / 60);
+            const remM = totalMins % 60;
+            const durTxt = hrs > 0 ? `${toPersianNum(hrs)}س ${toPersianNum(remM)}د` : `${toPersianNum(remM)}د`;
+            bar.innerHTML = `
+                <div class="bg-slate-900/65 border border-white/10 rounded-xl py-1.5 px-2">
+                    <div class="text-[10px] text-slate-400">مجموع زمان</div>
+                    <div class="text-xs font-bold text-emerald-300 mt-0.5">${durTxt}</div>
+                </div>
+                <div class="bg-slate-900/65 border border-white/10 rounded-xl py-1.5 px-2">
+                    <div class="text-[10px] text-slate-400">روزهای فعال</div>
+                    <div class="text-xs font-bold text-sky-300 mt-0.5">${toPersianNum(activeDays)} از ${toPersianNum(daysList.length)}</div>
+                </div>
+                <div class="bg-slate-900/65 border border-white/10 rounded-xl py-1.5 px-2">
+                    <div class="text-[10px] text-slate-400">تعداد درخت</div>
+                    <div class="text-xs font-bold text-amber-300 mt-0.5">${toPersianNum(totalTrees)} 🌳</div>
+                </div>
+                <div class="bg-slate-900/65 border border-white/10 rounded-xl py-1.5 px-2">
+                    <div class="text-[10px] text-slate-400">رکورد روزانه</div>
+                    <div class="text-xs font-bold text-purple-300 mt-0.5">${toPersianNum(bestMins)} د</div>
+                </div>
+            `;
+        }
+
+        function renderPersonalCalendar() {
+            const container = document.getElementById('personalCalendarContainer');
+            const labelEl = document.getElementById('personalCalPeriodLabel');
+            const navEl = document.getElementById('personalCalNav');
+            if (!container) return;
+
+            const dataset = getCalendarDataset();
+            const prtBtn = document.getElementById('calOwnerBtnPartner');
+            if (prtBtn && dataset.isPartner) prtBtn.textContent = `🤝 ${dataset.ownerName}`;
+
+            const todayStr = getTodayStr();
+            const activeCalDate = personalCalSelectedDate || state.selectedDate || todayStr;
+            const accentRing = dataset.isPartner ? 'ring-2 ring-sky-400' : 'ring-2 ring-amber-400';
+
+            if (personalCalMode === 'weekly') {
+                if (navEl) navEl.classList.remove('hidden');
+                const now = new Date();
+                const satOffset = (now.getDay() + 1) % 7;
+                const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - satOffset + (personalCalWeekOffset * 7), 12);
+                const weekDays = [];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(weekStart);
+                    d.setDate(weekStart.getDate() + i);
+                    const dateStr = getLocalDateStr(d);
+                    const stats = getDayStatsForCalendar(dateStr, dataset);
+                    const pDayName = d.toLocaleDateString('fa-IR', { weekday: 'long' });
+                    const pDateShort = d.toLocaleDateString('fa-IR', { day: 'numeric', month: 'short' });
+                    weekDays.push({ dateStr, pDayName, pDateShort, ...stats });
+                }
+                if (labelEl) {
+                    labelEl.textContent = personalCalWeekOffset === 0 ? 'هفته جاری' : `${weekDays[0].pDateShort} تا ${weekDays[6].pDateShort}`;
+                }
+                renderCalSummaryBar(weekDays);
+                container.innerHTML = `<div class="space-y-1.5">` + weekDays.map(day => {
+                    const isSel = day.dateStr === activeCalDate;
+                    const isToday = day.dateStr === todayStr;
+                    const pct = Math.min(100, Math.round((day.mins / Math.max(1, dataset.dailyGoalMinutes || 240)) * 100));
+                    return `
+                        <button type="button" onclick="selectPersonalCalDay('${esc(day.dateStr)}')" class="w-full text-right p-2.5 rounded-2xl border transition flex items-center justify-between gap-2 ${isSel ? 'bg-emerald-950/55 border-emerald-400/60' : 'bg-slate-900/60 border-white/10 hover:bg-slate-800/70'}">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-2 h-8 rounded-full ${day.mins > 0 ? (dataset.isPartner ? 'bg-sky-400' : 'bg-emerald-400') : 'bg-slate-700'} shrink-0"></div>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="text-xs font-bold text-white">${esc(day.pDayName)}</span>
+                                        <span class="text-[11px] text-slate-300">${esc(day.pDateShort)}</span>
+                                        ${isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">امروز</span>' : ''}
+                                    </div>
+                                    <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                                        <div class="h-full ${dataset.isPartner ? 'bg-sky-400' : 'bg-emerald-400'} rounded-full" style="width:${pct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-xs">${day.emojis || ''}</span>
+                                <div class="text-left">
+                                    <div class="text-xs font-bold ${day.mins > 0 ? 'text-emerald-300' : 'text-slate-400'}">${toPersianNum(day.mins)} دقیقه</div>
+                                    <div class="text-[10px] text-slate-400">${toPersianNum(day.count)} درخت</div>
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('') + `</div>`;
+                renderPersonalCalDayDetails(activeCalDate, dataset);
+                return;
+            }
+
+            if (personalCalMode === 'thirty') {
+                if (navEl) navEl.classList.add('hidden');
+                if (labelEl) labelEl.textContent = '۳۰ روز اخیر';
+                const days = [];
+                for (let i = 29; i >= 0; i--) {
+                    const dStr = getOffsetDateStr(todayStr, -i);
+                    const dObj = new Date(dStr + 'T12:00:00');
+                    const pParts = getPersianParts(dObj);
+                    const pFull = dObj.toLocaleDateString('fa-IR', { weekday: 'short', day: 'numeric', month: 'short' });
+                    const stats = getDayStatsForCalendar(dStr, dataset);
+                    days.push({ dateStr: dStr, pDay: pParts.d, pFull, ...stats });
+                }
+                renderCalSummaryBar(days);
+                container.innerHTML = `<div class="grid grid-cols-6 sm:grid-cols-10 gap-1.5">` + days.map(day => {
+                    let bg = 'bg-slate-900/75 border-white/10 text-slate-300';
+                    if (day.mins >= 180) bg = 'bg-emerald-500/35 border-emerald-400/60 text-white';
+                    else if (day.mins >= 90) bg = 'bg-emerald-500/20 border-emerald-400/40 text-emerald-100';
+                    else if (day.mins > 0) bg = 'bg-emerald-900/45 border-emerald-600/35 text-emerald-200';
+                    const isSel = day.dateStr === activeCalDate ? accentRing : '';
+                    return `
+                        <button type="button" onclick="selectPersonalCalDay('${esc(day.dateStr)}')" title="${esc(day.pFull)}: ${toPersianNum(day.mins)} دقیقه (${toPersianNum(day.count)} درخت)" class="p-1.5 rounded-xl border ${bg} ${isSel} flex flex-col items-center justify-center gap-0.5 hover:brightness-110 transition">
+                            <span class="text-[11px] font-bold">${toPersianNum(day.pDay)}</span>
+                            <span class="text-[9px] opacity-85">${day.mins > 0 ? toPersianNum(day.mins) + 'د' : '—'}</span>
+                        </button>
+                    `;
+                }).join('') + `</div>`;
+                renderPersonalCalDayDetails(activeCalDate, dataset);
+                return;
+            }
+
+            // Monthly Persian Jalali Archive
+            if (navEl) navEl.classList.remove('hidden');
+            const now = new Date();
+            const curP = getPersianParts(now);
+            let targetIndex = (curP.y * 12 + (curP.m - 1)) + personalCalMonthOffset;
+            const targetY = Math.floor(targetIndex / 12);
+            const targetM = (targetIndex % 12) + 1;
+
+            let probe = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (personalCalMonthOffset * 30), 12);
+            for (let guard = 0; guard < 400; guard++) {
+                const pp = getPersianParts(probe);
+                const idx = pp.y * 12 + (pp.m - 1);
+                if (idx === targetIndex) break;
+                probe.setDate(probe.getDate() + (idx < targetIndex ? 15 : -15));
+            }
+            while (getPersianParts(probe).d > 1) {
+                probe.setDate(probe.getDate() - 1);
+            }
+
+            const monthTitle = probe.toLocaleDateString('fa-IR-u-ca-persian', { month: 'long', year: 'numeric' });
+            if (labelEl) labelEl.textContent = monthTitle;
+
+            const monthDays = [];
+            const cursor = new Date(probe);
+            while (true) {
+                const pp = getPersianParts(cursor);
+                if (pp.y !== targetY || pp.m !== targetM) break;
+                const dStr = getLocalDateStr(cursor);
+                const stats = getDayStatsForCalendar(dStr, dataset);
+                monthDays.push({ dateStr: dStr, pDay: pp.d, weekdayIdx: (cursor.getDay() + 1) % 7, ...stats });
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            renderCalSummaryBar(monthDays);
+            const firstWeekday = monthDays.length ? monthDays[0].weekdayIdx : 0;
+            const headers = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+            let html = `<div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-bold mb-1.5">` +
+                headers.map(h => `<div>${h}</div>`).join('') + `</div>`;
+            html += `<div class="grid grid-cols-7 gap-1.5">`;
+            for (let pad = 0; pad < firstWeekday; pad++) {
+                html += `<div class="h-11 rounded-xl bg-slate-950/25"></div>`;
+            }
+            monthDays.forEach(day => {
+                let bg = 'bg-slate-900/70 border-white/10 text-slate-300';
+                if (day.mins >= 180) bg = 'bg-emerald-500/35 border-emerald-400/60 text-white';
+                else if (day.mins >= 90) bg = 'bg-emerald-500/20 border-emerald-400/40 text-emerald-100';
+                else if (day.mins > 0) bg = 'bg-emerald-900/45 border-emerald-600/35 text-emerald-200';
+                const isSel = day.dateStr === activeCalDate ? accentRing : '';
+                const isToday = day.dateStr === todayStr ? 'border-sky-400' : '';
+                html += `
+                    <button type="button" onclick="selectPersonalCalDay('${esc(day.dateStr)}')" title="${toPersianNum(day.pDay)} ${esc(monthTitle)}: ${toPersianNum(day.mins)} دقیقه (${toPersianNum(day.count)} درخت)" class="h-11 rounded-xl border ${bg} ${isSel} ${isToday} flex flex-col items-center justify-center px-1 hover:brightness-110 transition">
+                        <span class="text-[11px] font-bold leading-none">${toPersianNum(day.pDay)}</span>
+                        <span class="text-[9px] mt-1 leading-none opacity-85">${day.mins > 0 ? toPersianNum(day.mins) + 'د' : '·'}</span>
+                    </button>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+            renderPersonalCalDayDetails(activeCalDate, dataset);
         }
 
         function toggleStrictTabGuard() {
@@ -8498,6 +9286,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             renderTasksList();
             renderGreenhouseAndStats();
             renderDistractionList();
+            if (typeof renderPersonalCalendar === 'function') renderPersonalCalendar();
         }
 
         function exportData() {
@@ -8863,36 +9652,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         let __fgSwReg = null;
         function initManifestAndSW() {
             try {
-                const makeIconPng = (sz) => {
-                    const ic = document.createElement('canvas');
-                    ic.width = sz; ic.height = sz;
-                    const ictx = ic.getContext('2d');
-                    const g = ictx.createLinearGradient(0, 0, sz, sz);
-                    g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#4c1d95');
-                    ictx.fillStyle = g;
-                    ictx.fillRect(0, 0, sz, sz);
-                    const s = sz / 192;
-                    ictx.fillStyle = '#5eead4';
-                    ictx.beginPath(); ictx.arc(96 * s, 78 * s, 44 * s, 0, Math.PI * 2); ictx.fill();
-                    ictx.fillStyle = '#a78bfa';
-                    ictx.beginPath(); ictx.arc(112 * s, 68 * s, 28 * s, 0, Math.PI * 2); ictx.fill();
-                    ictx.fillStyle = '#78350f';
-                    ictx.fillRect(86 * s, 114 * s, 20 * s, 44 * s);
-                    return ic.toDataURL('image/png');
-                };
-                let png180 = '', png192 = '', png512 = '';
-                try {
-                    png180 = makeIconPng(180);
-                    png192 = makeIconPng(192);
-                    png512 = makeIconPng(512);
-                    const appleEl = document.getElementById('fgAppleTouchIcon');
-                    if (appleEl && png180) appleEl.href = png180;
-                } catch (e) {}
-                const svgIcon = encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#1e1b4b"/><circle cx="64" cy="52" r="32" fill="#a78bfa"/><rect x="57" y="76" width="14" height="32" rx="6" fill="#78350f"/></svg>');
-                const icons = [];
-                if (png192) icons.push({ src: png192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
-                if (png512) icons.push({ src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
-                icons.push({ src: `data:image/svg+xml,${svgIcon}`, sizes: '128x128', type: 'image/svg+xml' });
+                const icon180Url = new URL('./app-icon-180.png', window.location.href).href;
+                const icon192Url = new URL('./app-icon-192.png', window.location.href).href;
+                const icon512Url = new URL('./app-icon.png', window.location.href).href;
+                const appleEl = document.getElementById('fgAppleTouchIcon');
+                if (appleEl) appleEl.href = icon180Url;
+                const icons = [
+                    { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ];
                 const manifest = {
                     id: './',
                     name: 'باغ تمرکز | Focus Garden Pro',
@@ -8956,6 +9724,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 if (!btn) return;
                 const act = btn.dataset.action, id = btn.dataset.id;
                 if (act === 'toggle-task') toggleTaskDone(id);
+                else if (act === 'manual-log-task') openManualSessionModal(id);
                 else if (act === 'focus-task') focusOnTask(id);
                 else if (act === 'delete-task') deleteTask(id);
             });
@@ -9658,6 +10427,18 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             renderDuoNotifList();
         }
 
+        function formatRelativeNotifTime(ts) {
+            const d = new Date(ts || Date.now());
+            const timeStr = d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            const notifDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.round((today - notifDay) / 86400000);
+            if (diffDays <= 0) return `امروز • ${timeStr}`;
+            if (diffDays === 1) return `دیروز • ${timeStr}`;
+            return `${toPersianNum(diffDays)} روز پیش • ${timeStr}`;
+        }
+
         function renderDuoNotifList() {
             const box = document.getElementById('duoNotifList');
             if (!box) return;
@@ -9666,14 +10447,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 return;
             }
             box.innerHTML = duoState.notifications.map(n => {
-                const tStr = new Date(n.ts || Date.now()).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+                const tStr = formatRelativeNotifTime(n.ts);
                 return `
                     <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-3 flex items-start gap-2.5">
                         <span class="text-xl shrink-0">${esc(n.icon || '🔔')}</span>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="text-xs font-bold text-white">${esc(n.title)}</span>
-                                <span class="text-xs text-slate-300">${esc(tStr)}</span>
+                                <span class="text-[11px] text-slate-300 shrink-0">${esc(tStr)}</span>
                             </div>
                             <p class="text-xs text-slate-200 mt-0.5 leading-5 select-text">${esc(n.message)}</p>
                         </div>
@@ -9754,6 +10535,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             renderDuoPartnerCard();
             renderDuoUnreadBadges();
+            if (typeof renderPersonalCalendar === 'function') {
+                const calTab = document.getElementById('tabCalendarContent');
+                if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+            }
             if (duoState.drawerOpen) {
                 renderDuoChat();
                 renderDuoFeed();
@@ -10025,14 +10810,16 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         function duoOnSessionStart() {
-            if (!duoState.connected) return;
-            const sid = 's_' + Date.now();
-            duoState.currentSessionId = sid;
-            const payload = buildMyPresencePayload({ sessionId: sid, isBreak: false });
-            duoPut(`slots/${duoState.config.role}`, payload);
-            const catLabel = payload.category === 'study' ? 'مطالعه' : 'کار';
-            const ntfyName = getMyNameForNtfyOnly();
-            sendDuoNtfy(`${payload.avatar} ${ntfyName} شروع کرد!`, `${catLabel}: ${payload.taskTitle} (${payload.duration} دقیقه)`);
+            const payload = buildMyPresencePayload({ sessionId: 's_' + Date.now(), isBreak: false });
+            if (duoState.connected) {
+                duoState.currentSessionId = payload.sessionId;
+                duoPut(`slots/${duoState.config.role}`, payload);
+            }
+            if ((duoState.config.ntfyTopic || '').trim()) {
+                const catLabel = payload.category === 'study' ? 'مطالعه' : 'کار';
+                const ntfyName = getMyNameForNtfyOnly();
+                sendDuoNtfy(`${payload.avatar} ${ntfyName} شروع کرد!`, `${catLabel}: ${payload.taskTitle} (${payload.duration} دقیقه)`);
+            }
         }
 
         function duoOnBreakChange(isBreak) {
@@ -10043,18 +10830,73 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             if (duoState.connected) duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload({ status: isPaused ? 'paused' : 'focusing' }));
         }
 
-        function duoOnSessionEnd(outcome, treeObj) {
-            if (!duoState.connected) return;
-            duoState.currentSessionId = null;
-            duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload({ status: 'online', sessionStartedAt: null, sessionId: null, isBreak: false }));
+        const DUO_FEED_OUTBOX_KEY = 'fg_duo_feed_outbox_v1';
+        let __flushingDuoFeed = false;
+
+        function loadDuoFeedOutbox() {
+            try {
+                const raw = safeStorage.getItem(DUO_FEED_OUTBOX_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function saveDuoFeedOutbox(q) {
+            try { safeStorage.setItem(DUO_FEED_OUTBOX_KEY, JSON.stringify((q || []).slice(-60))); } catch (e) {}
+        }
+
+        async function flushDuoFeedOutbox() {
+            if (__flushingDuoFeed) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            if (!duoState.roomKey || !getDuoBaseUrl()) return;
+            let q = loadDuoFeedOutbox();
+            if (!q.length) return;
+            __flushingDuoFeed = true;
+            try {
+                while (q.length > 0) {
+                    const item = q[0];
+                    const ok = await duoPost('feed', item);
+                    if (!ok) break;
+                    q.shift();
+                    saveDuoFeedOutbox(q);
+                }
+            } finally {
+                __flushingDuoFeed = false;
+            }
+        }
+
+        function duoOnSessionEnd(outcome, treeObj, opts = {}) {
             if (outcome === 'completed' && treeObj) {
-                duoPost('feed', {
-                    id: treeObj.id, by: duoState.config.role, byName: getMyDisplayName(), avatar: duoState.config.avatar,
-                    emoji: treeObj.emoji, taskTitle: treeObj.taskTitle, category: treeObj.category,
-                    duration: treeObj.duration, date: treeObj.date, ts: Date.now(), timeStr: treeObj.timestamp
-                });
+                const feedItem = {
+                    id: treeObj.id,
+                    by: duoState.config.role || 'p1',
+                    byName: getMyDisplayName(),
+                    avatar: duoState.config.avatar || '🌱',
+                    emoji: treeObj.emoji,
+                    taskTitle: treeObj.taskTitle,
+                    category: treeObj.category,
+                    duration: treeObj.duration,
+                    date: treeObj.date,
+                    isManual: !!treeObj.isManual,
+                    ts: Date.now(),
+                    timeStr: treeObj.timestamp
+                };
+                const q = loadDuoFeedOutbox();
+                q.push(feedItem);
+                saveDuoFeedOutbox(q);
+                flushDuoFeedOutbox();
+            }
+            if (duoState.connected) {
+                duoState.currentSessionId = null;
+                duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload({ status: 'online', sessionStartedAt: null, sessionId: null, isBreak: false }));
+                if (typeof scheduleDuoCloudBackup === 'function') scheduleDuoCloudBackup();
+            }
+            if (outcome === 'completed' && treeObj && (duoState.config.ntfyTopic || '').trim()) {
                 const ntfyName = getMyNameForNtfyOnly();
-                sendDuoNtfy(`🌳 ${ntfyName} یک درخت کاشت!`, `${treeObj.emoji} ${treeObj.taskTitle} (${treeObj.duration} دقیقه تکمیل شد)`);
+                const actionTitle = opts.isManual
+                    ? `📝 ${ntfyName} یک فعالیت ثبت کرد!`
+                    : `🌳 ${ntfyName} یک درخت کاشت!`;
+                sendDuoNtfy(actionTitle, `${treeObj.emoji} ${treeObj.taskTitle} (${treeObj.duration} دقیقه تکمیل شد)`);
             }
         }
 
@@ -10431,16 +11273,98 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             try { new Notification(title, { body }); } catch (e) {}
         }
 
+        const NTFY_OUTBOX_KEY = 'fg_ntfy_outbox_v1';
+        let __flushingNtfyOutbox = false;
+
+        function loadNtfyOutbox() {
+            try {
+                const raw = safeStorage.getItem(NTFY_OUTBOX_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+
+        function saveNtfyOutbox(queue) {
+            try {
+                safeStorage.setItem(NTFY_OUTBOX_KEY, JSON.stringify((queue || []).slice(-50)));
+            } catch (e) {}
+        }
+
         async function sendDuoNtfy(title, message) {
             const topic = (duoState.config.ntfyTopic || '').trim();
             if (!topic) return;
+            const queue = loadNtfyOutbox();
+            queue.push({
+                id: 'ntfy_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                topic,
+                title,
+                message,
+                createdAt: Date.now(),
+                attempts: 0
+            });
+            saveNtfyOutbox(queue);
+            await flushNtfyOutbox();
+        }
+
+        async function flushNtfyOutbox() {
+            if (__flushingNtfyOutbox) return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            let queue = loadNtfyOutbox();
+            if (!queue.length) return;
+            __flushingNtfyOutbox = true;
+            let sentCount = 0;
+            let delayedSent = 0;
             try {
-                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                    method: 'POST',
-                    headers: { 'Title': 'Focus Garden Duo', 'Priority': 'high', 'Tags': 'seedling' },
-                    body: `${title}\n${message}`
-                });
-            } catch (e) {}
+                while (queue.length > 0) {
+                    const item = queue[0];
+                    const topic = (item.topic || duoState.config.ntfyTopic || '').trim();
+                    if (!topic) {
+                        queue.shift();
+                        saveNtfyOutbox(queue);
+                        continue;
+                    }
+                    let bodyText = `${item.title}\n${item.message}`;
+                    const ageMs = Date.now() - (item.createdAt || Date.now());
+                    const isDelayed = ageMs > 120000;
+                    if (isDelayed) {
+                        const dt = new Date(item.createdAt);
+                        const tStr = dt.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+                        const dStr = dt.toLocaleDateString('fa-IR', { month: 'short', day: 'numeric' });
+                        bodyText += `\n🕒 زمان ثبت اصلی: ${dStr} ساعت ${tStr}`;
+                    }
+                    try {
+                        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                            method: 'POST',
+                            headers: { 'Title': 'Focus Garden Duo', 'Priority': 'high', 'Tags': 'seedling' },
+                            body: bodyText
+                        });
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        queue.shift();
+                        saveNtfyOutbox(queue);
+                        sentCount++;
+                        if (isDelayed) delayedSent++;
+                    } catch (err) {
+                        item.attempts = (item.attempts || 0) + 1;
+                        saveNtfyOutbox(queue);
+                        break;
+                    }
+                }
+                if (delayedSent > 0 && typeof showToast === 'function') {
+                    showToast(`📲 ${toPersianNum(delayedSent)} اعلان معوق به ntfy ارسال شد!`, 'emerald');
+                }
+            } finally {
+                __flushingNtfyOutbox = false;
+            }
+        }
+
+        if (typeof window !== 'undefined' && !window.__fgNtfyQueueBound) {
+            window.__fgNtfyQueueBound = true;
+            window.addEventListener('online', () => { flushNtfyOutbox(); });
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) flushNtfyOutbox(); });
+            setInterval(() => {
+                if (loadNtfyOutbox().length > 0) flushNtfyOutbox();
+            }, 25000);
+            setTimeout(() => { flushNtfyOutbox(); }, 2500);
         }
 
         async function testDuoFirebaseConnection() {
@@ -10644,16 +11568,29 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         async function syncCloudBackupOnConnect(forceRoleLoad = false) {
-            const restored = await pullCloudBackup(false, forceRoleLoad);
-            if (!restored && ((state.history && state.history.length > 0) || (state.tasks && state.tasks.length > 0))) {
+            await pullCloudBackup(false, forceRoleLoad);
+            if (!forceRoleLoad && ((state.history && state.history.length > 0) || (state.tasks && state.tasks.length > 0))) {
                 await pushCloudBackup(true);
             }
+            if (typeof flushDuoFeedOutbox === 'function') await flushDuoFeedOutbox();
+            if (typeof flushNtfyOutbox === 'function') await flushNtfyOutbox();
         }
 
         async function initDuoCompanion() {
             checkWhatsNewOnce();
             loadDuoConfig();
             renderDuoNotifBadge();
+            if (typeof flushNtfyOutbox === 'function') flushNtfyOutbox();
+            if (typeof window !== 'undefined' && !window.__fgDuoOnlineSyncBound) {
+                window.__fgDuoOnlineSyncBound = true;
+                window.addEventListener('online', async () => {
+                    if (typeof flushNtfyOutbox === 'function') flushNtfyOutbox();
+                    if (duoState.roomKey && getDuoBaseUrl()) {
+                        await syncCloudBackupOnConnect(false);
+                        if (typeof duoSyncPresenceNow === 'function') duoSyncPresenceNow();
+                    }
+                });
+            }
             if (duoState.config.role !== 'p1' && duoState.config.role !== 'p2') {
                 openAccessibleModal(document.getElementById('duoRoleGateModal'));
             } else {
@@ -11221,6 +12158,17 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             syncScene(snapshot) {
                 if (!snapshot || this.disposed) return;
+                var snapKey = JSON.stringify({
+                    s: snapshot.sky, b: snapshot.biome, g: snapshot.goalPct,
+                    m: snapshot.showMyLiveSapling, p: snapshot.showPartnerLiveSapling,
+                    pf: snapshot.partnerFocusing, mn: snapshot.myName, pn: snapshot.partnerName,
+                    t: (snapshot.trees || []).map(function (x) { return [x.id, x.speciesId, x.status, x.customX, x.customY, x._owner]; })
+                });
+                if (this._lastSnapKey === snapKey) {
+                    this.snapshot = snapshot;
+                    return;
+                }
+                this._lastSnapKey = snapKey;
                 this.snapshot = snapshot;
 
                 var resolvedSky = this._resolveSky(snapshot.sky || 'day');
@@ -11336,7 +12284,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     alpha: false,
                     powerPreference: 'high-performance'
                 });
-                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+                var maxDpr = (window.innerWidth <= 768) ? 1.25 : 1.5;
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
                 this.renderer.shadowMap.enabled = true;
                 this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                 this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -11402,7 +12351,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 this.lastWidth = w;
                 this.lastHeight = h;
 
-                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+                var maxDpr = (window.innerWidth <= 768) ? 1.25 : 1.5;
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
                 this.renderer.setSize(w, h, false);
                 this._recalculateOrthographicFrustum(w, h);
                 this._applyCameraPose(true);
@@ -12412,23 +13362,30 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 wm.position.set(wmPos.x, this.TERRACE_Y, wmPos.z);
                 wm.add(this._makeAOSprite(1.45));
 
-                var tower = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 1.58, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.74 }));
-                tower.position.y = 0.79;
+                var plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.14, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.88 }));
+                plinth.position.y = 0.07;
+                plinth.receiveShadow = true;
+
+                var tower = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 1.58, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.72 }));
+                tower.position.y = 0.86;
                 tower.castShadow = true;
                 tower.receiveShadow = true;
 
+                var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.08, 8), new THREE.MeshStandardMaterial({ color: 0x6d28d9, roughness: 0.6 }));
+                collar.position.y = 1.64;
+
                 var door = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.36, 0.08), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 }));
-                door.position.set(0, 0.19, 0.44);
+                door.position.set(0, 0.26, 0.44);
 
-                var win = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.8 }));
-                win.position.set(0, 0.88, 0.36);
+                var win = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.95 }));
+                win.position.set(0, 0.95, 0.36);
 
-                var roof = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.56, 8), new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.50 }));
-                roof.position.y = 1.84;
+                var roof = new THREE.Mesh(new THREE.ConeGeometry(0.47, 0.58, 8), new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.48 }));
+                roof.position.y = 1.94;
                 roof.castShadow = true;
 
                 var hub = new THREE.Group();
-                hub.position.set(0, 1.40, 0.36);
+                hub.position.set(0, 1.48, 0.36);
                 var nose = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.16, 8), new THREE.MeshStandardMaterial({ color: 0x475569 }));
                 nose.rotation.x = Math.PI / 2;
                 hub.add(nose);
@@ -12447,10 +13404,42 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     hub.add(arm);
                 }
                 this.windmillHub = hub;
-                wm.add(tower, door, win, roof, hub);
+                wm.add(plinth, tower, collar, door, win, roof, hub);
                 wm.rotation.y = Math.PI / 4;
                 this.windmillObj = wm;
                 this.landmarksGroup.add(wm);
+
+                // Subtle stepping stones & riverbank wildflowers for cozy island detail
+                var stoneMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 });
+                var pathPts = [
+                    this._gridToWorld(2, 1),
+                    this._gridToWorld(2, 4),
+                    this._gridToWorld(3, 3)
+                ];
+                pathPts.forEach(function (pt, pIdx) {
+                    var st = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.04, 7), stoneMat);
+                    st.position.set(pt.x + (pIdx === 1 ? -0.15 : 0.12), 0.025, pt.z + 0.10);
+                    st.receiveShadow = true;
+                    this.landmarksGroup.add(st);
+                }, this);
+                var flowerColors = [0xf472b6, 0xfde047, 0x38bdf8, 0xc084fc];
+                var flowerSpots = [
+                    { c: 1, r: 4, dx: 0.25, dz: -0.2 },
+                    { c: 3, r: 1, dx: -0.22, dz: 0.2 },
+                    { c: 5, r: 3, dx: 0.15, dz: -0.18 },
+                    { c: 0, r: 4, dx: -0.18, dz: 0.22 }
+                ];
+                flowerSpots.forEach(function (fs, fIdx) {
+                    var wp = this._gridToWorld(fs.c, fs.r);
+                    var flCluster = new THREE.Group();
+                    flCluster.position.set(wp.x + fs.dx, 0.02, wp.z + fs.dz);
+                    var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.10, 5), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 }));
+                    stem.position.y = 0.05;
+                    var bloom = new THREE.Mesh(new THREE.DodecahedronGeometry(0.075, 0), new THREE.MeshStandardMaterial({ color: flowerColors[fIdx % flowerColors.length], roughness: 0.55 }));
+                    bloom.position.y = 0.11;
+                    flCluster.add(stem, bloom);
+                    this.landmarksGroup.add(flCluster);
+                }, this);
 
                 // 2. Wooden Bench (3,4)
                 var bnPos = this._gridToWorld(3, 4);
@@ -12739,7 +13728,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 var treeCount = (snapshot.trees || []).length;
                 var isNightLike = this.currentSkyResolved === 'night' || this.currentSkyResolved === 'rain';
 
-                if (this.windmillObj) this.windmillObj.visible = pct >= 25 || treeCount >= 2;
+                if (this.windmillObj) this.windmillObj.visible = true;
                 if (this.benchObj) this.benchObj.visible = pct >= 50 || treeCount >= 4;
                 if (this.campfireObj) this.campfireObj.visible = pct >= 75 || (isNightLike && treeCount >= 3);
                 if (this.auroraObj) this.auroraObj.visible = pct >= 100;
@@ -12821,7 +13810,16 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 var isWithered = item.status === 'withered';
                 var speciesId = item.speciesId || 'peach';
 
-                group.add(this._makeAOSprite(1.38));
+                var ao = this._makeAOSprite(1.38);
+                ao.raycast = function () {};
+                group.add(ao);
+
+                // Generous invisible hitbox cylinder so tapping/clicking anywhere on the 3D tree selects it reliably
+                var hitGeo = new THREE.CylinderGeometry(0.65, 0.55, 2.5, 8);
+                var hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+                var hitMesh = new THREE.Mesh(hitGeo, hitMat);
+                hitMesh.position.y = 1.25;
+                group.add(hitMesh);
 
                 var soil = new THREE.Mesh(
                     new THREE.CylinderGeometry(0.38, 0.48, 0.11, 12),
@@ -13289,11 +14287,53 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             _raycastTree(clientX, clientY) {
                 var ndc = this._getNDC(clientX, clientY);
+                this.camera.updateMatrixWorld();
+                this.treesGroup.updateMatrixWorld(true);
                 this.raycaster.setFromCamera(ndc, this.camera);
                 var hits = this.raycaster.intersectObjects(this.treesGroup.children, true);
-                if (!hits.length) return null;
-                var tid = hits[0].object.userData.treeId;
-                return this.treeEntries.find(function (e) { return e.id === tid; }) || null;
+                if (hits.length) {
+                    var obj = hits[0].object;
+                    var tid = obj && obj.userData ? obj.userData.treeId : undefined;
+                    while (!tid && obj && obj.parent && obj.parent !== this.treesGroup) {
+                        obj = obj.parent;
+                        tid = obj.userData ? obj.userData.treeId : undefined;
+                    }
+                    if (tid) {
+                        var found = this.treeEntries.find(function (e) { return String(e.id) === String(tid); });
+                        if (found) return found;
+                    }
+                }
+                // Screen-space projection fallback so tapping/clicking any tree works reliably
+                if (this.treeEntries && this.treeEntries.length && this.renderer && this.renderer.domElement) {
+                    var rect = this.renderer.domElement.getBoundingClientRect();
+                    var rot90 = this._isCssRotated90();
+                    var bestEntry = null;
+                    var bestDist = 85;
+                    for (var i = 0; i < this.treeEntries.length; i++) {
+                        var ent = this.treeEntries[i];
+                        if (!ent || !ent.group) continue;
+                        var offsets = [0.35, 0.95];
+                        for (var oi = 0; oi < offsets.length; oi++) {
+                            var p = ent.group.position.clone();
+                            p.y += offsets[oi];
+                            p.project(this.camera);
+                            if (p.z > 1) continue;
+                            var sx = rot90
+                                ? rect.left + (p.y * 0.5 + 0.5) * rect.width
+                                : rect.left + (p.x * 0.5 + 0.5) * rect.width;
+                            var sy = rot90
+                                ? rect.top + (p.x * 0.5 + 0.5) * rect.height
+                                : rect.top + (-p.y * 0.5 + 0.5) * rect.height;
+                            var d = Math.hypot(clientX - sx, clientY - sy);
+                            if (d < bestDist) {
+                                bestDist = d;
+                                bestEntry = ent;
+                            }
+                        }
+                    }
+                    if (bestEntry) return bestEntry;
+                }
+                return null;
             }
 
             _raycastLandPoint(clientX, clientY) {
@@ -13320,6 +14360,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             _handlePointerDown(e) {
                 if (!this.renderer || this.portraitPaused) return;
+                if (e.isPrimary) this.pointers.clear();
                 this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button });
 
                 if (this.pointers.size >= 2) {
@@ -13440,6 +14481,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         var tp = dt.entry.group.position;
                         this.triggerSparkle(tp.x, tp.z, tp.y + 0.85);
                         if (typeof this.callbacks.onTreeSelect === 'function') {
+                            this._lastSelectTs = Date.now();
                             this.callbacks.onTreeSelect(dt.entry.data);
                         }
                     }
@@ -13682,6 +14724,19 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 dom.addEventListener('webglcontextlost', this._onContextLost, false);
                 dom.addEventListener('webglcontextrestored', this._onContextRestored, false);
                 dom.addEventListener('pointerdown', this._onPointerDown);
+                this._onCanvasClick = function (e) {
+                    if (this.portraitPaused) return;
+                    if (this._lastSelectTs && (Date.now() - this._lastSelectTs) < 350) return;
+                    var hitEntry = this._raycastTree(e.clientX, e.clientY);
+                    if (hitEntry && typeof this.callbacks.onTreeSelect === 'function') {
+                        this._lastSelectTs = Date.now();
+                        hitEntry.bounce = 1.0;
+                        var tp = hitEntry.group.position;
+                        this.triggerSparkle(tp.x, tp.z, tp.y + 0.85);
+                        this.callbacks.onTreeSelect(hitEntry.data);
+                    }
+                }.bind(this);
+                dom.addEventListener('click', this._onCanvasClick);
                 window.addEventListener('pointermove', this._onPointerMove);
                 window.addEventListener('pointerup', this._onPointerUp);
                 window.addEventListener('pointercancel', this._onPointerUp);
@@ -13787,6 +14842,12 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 category: src.category || 'study',
                 taskTitle: src.taskTitle || el.getAttribute('data-task') || 'تمرکز',
                 status: src.status || 'alive',
+                rating: src.rating || 0,
+                quantityLog: src.quantityLog || '',
+                studyNote: src.studyNote || '',
+                timestamp: src.timestamp || '',
+                date: src.date || '',
+                isManual: !!src.isManual,
                 customX: (owner === 'me' && typeof src.customX === 'number') ? src.customX : undefined,
                 customY: (owner === 'me' && typeof src.customY === 'number') ? src.customY : undefined,
                 _owner: owner,
@@ -13913,7 +14974,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             window[fnName] = function () {
                 var res = origFn.apply(this, arguments);
                 if (renderer3D) {
-                    setTimeout(function () { if (renderer3D) renderer3D.forceReflow(); }, 80);
+                    var sec = document.getElementById('gardenColumnSection');
+                    var isHidden = sec && (sec.classList.contains('hidden') || sec.offsetParent === null) && !document.body.classList.contains('fg-garden-fullscreen');
+                    if (isHidden) {
+                        renderer3D._stopLoop();
+                    } else {
+                        renderer3D._startLoop();
+                        setTimeout(function () { if (renderer3D) renderer3D.forceReflow(); }, 80);
+                    }
                 }
                 return res;
             };
@@ -13942,10 +15010,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         };
     }
 
-    // Mount immediately on load if renderDailyGardenScene already ran
+    // Defer 3D WebGL mount slightly so initial UI & fonts paint smoothly without blocking the main thread
     if (document.getElementById('gardenDioramaStage')) {
         pendingSnapshot = buildSnapshotFromApp();
-        mount3DRenderer();
+        var schedule3DMount = window.requestIdleCallback
+            ? function (fn) { window.requestIdleCallback(fn, { timeout: 400 }); }
+            : function (fn) { setTimeout(fn, 180); };
+        schedule3DMount(function () {
+            if (!renderer3D && !mounting && !mountFailed) mount3DRenderer();
+        });
     }
 })();
 </script>
