@@ -3533,24 +3533,28 @@
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl" aria-hidden="true">✨</span>
                     <div>
-                        <h3 id="whatsNewTitle" class="text-sm sm:text-base font-bold text-white">تغییرات نسخه ۳.۰ باغ تمرکز</h3>
-                        <p class="text-xs text-emerald-300">طراحی مینیمال، دسترس‌پذیر و همگام‌سازی هوشمند</p>
+                        <h3 id="whatsNewTitle" class="text-sm sm:text-base font-bold text-white">تغییرات نسخه جدید باغ تمرکز ✨</h3>
+                        <p class="text-xs text-emerald-300">قابلیت‌های تازه، تقویم جامع شمسی و همگام‌سازی آفلاین</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeWhatsNewModal()" class="fluent-btn fg-icon-btn rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-sm" aria-label="بستن">✕</button>
             </div>
             <div class="flex-1 overflow-y-auto p-5 space-y-3 text-xs leading-6 text-slate-200">
                 <div class="bg-slate-900/75 border border-emerald-500/25 rounded-2xl p-3.5">
-                    <div class="font-bold text-emerald-300 mb-1">🎨 بازطراحی مینیمال + حالت تمرکز (Focus Mode)</div>
-                    <p>هدر خلوت‌تر، رینگ پیشرفت تایمر، پالت سبز/آبی با کنتراست بالا، دکمه‌های لمسی ۴۴px و تنظیمات پارت در Bottom Sheet موبایل.</p>
+                    <div class="font-bold text-emerald-300 mb-1">📝 ثبت فعالیت خارج از تایمر</div>
+                    <p>اکنون می‌توانید کارهایی که خارج از تایمر در طول روز انجام داده‌اید را با دکمه «ثبت دستی» ثبت کنید تا دقیقاً مثل تایمر در باغچه، پارت تسک‌ها و اعلان‌ها ثبت شوند.</p>
                 </div>
                 <div class="bg-slate-900/75 border border-sky-500/25 rounded-2xl p-3.5">
-                    <div class="font-bold text-sky-300 mb-1">☁️ ادغام هوشمند ابری + شروع هم‌زمان ۳، ۲، ۱</div>
-                    <p>ادغام بدون حذف سوابق، بازیابی دقیق زمان تایمر بر اساس ساعت شروع، توقف polling هنگام فعال بودن SSE و شمارش معکوس مشترک.</p>
+                    <div class="font-bold text-sky-300 mb-1">📅 تقویم جامع شمسی (من و هم‌سفر)</div>
+                    <p>انتخابگر تاریخ هدر شمسی شد و تب جدید «تقویم من» با نمای هفتگی، ۳۰ روز اخیر و آرشیو ماهانه به همراه جزئیات کامل هر روز (برای شما و هم‌سفر) اضافه گردید.</p>
                 </div>
-                <div class="bg-slate-900/75 border border-white/15 rounded-2xl p-3.5">
-                    <div class="font-bold text-white mb-1">🔔 نام مستعار اختصاصی برای ntfy + پنجره شناور پایدار</div>
-                    <p>امکان تعیین نام دلخواه برای هم‌سفر صرفاً در نوتیفیکیشن‌های ntfy و بهبود پنجره شناور روی آیفون (Documents)، اندروید و ویندوز.</p>
+                <div class="bg-slate-900/75 border border-amber-500/25 rounded-2xl p-3.5">
+                    <div class="font-bold text-amber-300 mb-1">📲 صف آفلاین ntfy و همگام‌سازی خودکار</div>
+                    <p>در صورت نبود اینترنت (حتی با بستن و باز کردن مجدد برنامه)، اعلان‌های ntfy و سوابق شما ذخیره و به محض اتصال به شبکه ارسال می‌شوند. تاریخ نسبی اعلان‌ها (امروز، دیروز، N روز پیش) نیز اضافه شد.</p>
+                </div>
+                <div class="bg-slate-900/75 border border-purple-500/25 rounded-2xl p-3.5">
+                    <div class="font-bold text-purple-300 mb-1">🌳 بهبود باغچه سه‌بعدی و لوگوی جدید اپ</div>
+                    <p>برج آسیاب دائمی شد، جزئیات باغچه زیباتر گردید، کلیک روی درختان برای مشاهده پارت و حذف آن‌ها اصلاح شد و آیکون مینیمال جدید برای نصب در اندروید و iOS جایگزین شد.</p>
                 </div>
             </div>
             <div class="p-4 border-t border-white/10 bg-slate-900/60">
@@ -11419,7 +11423,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             } catch (e) {}
         }
 
-        const WHATS_NEW_KEY_V30 = 'focus_garden_whatsnew_v30_seen';
+        const WHATS_NEW_KEY_V30 = 'focus_garden_whatsnew_v41_seen';
         let duoCloudBackupTimer = null;
 
         function openWhatsNewModal() {
