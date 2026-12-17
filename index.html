@@ -11486,7 +11486,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     showToast(`خطای سرور ntfy (کد ${res.status})`, 'rose');
                     return;
                 }
-                showToast('پیام تست به ntfy ارسال شد! گوشی خود را چک کنید 📲', 'emerald');
+                if (res.opaque || res.beacon) {
+                    showToast(`درخواست به کانال «${topic}» فرستاده شد ولی مرورگر اجازه خواندن پاسخ سرور را نداد. اگر پیام نرسید، از داخل Safari معمولی تست کنید.`, 'amber');
+                    return;
+                }
+                showToast(`پیام تست به کانال «${topic}» ارسال شد! گوشی خود را چک کنید 📲`, 'emerald');
             } catch (e) {
                 showToast(`عدم دسترسی به ntfy.sh (${e && e.message ? e.message : 'خطای شبکه'})`, 'rose');
             }
