@@ -10123,11 +10123,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             const todayItems = (state.history || []).filter(h => h.date === today && h.status === 'alive');
             const totalMinutes = todayItems.reduce((acc, h) => acc + (h.duration || 0), 0);
             const todayTasks = (state.tasks || []).filter(t => t.date === today).slice(0, 30).map(t => ({
-                id: t.id, date: t.date, title: t.title, category: t.category, targetDuration: t.targetDuration || 25, completed: !!t.completed
+                id: t.id, date: t.date, title: t.title, category: t.category, targetDuration: t.targetDuration || 25,
+                targetParts: t.targetParts || 1, harvestedFruits: t.harvestedFruits || [], completed: !!t.completed
             }));
             const todayHistory = todayItems.slice(0, 30).map(h => ({
-                id: h.id, speciesId: h.speciesId || 'peach', emoji: h.emoji || '🌳', taskTitle: h.taskTitle || 'تمرکز', category: h.category || 'study',
-                duration: h.duration || 25, timestamp: h.timestamp || '', date: h.date
+                id: h.id, speciesId: h.speciesId || 'peach', speciesName: h.speciesName || 'درخت تمرکز', emoji: h.emoji || '🌳',
+                taskTitle: h.taskTitle || 'تمرکز', category: h.category || 'study', duration: h.duration || 25,
+                status: h.status || 'alive', rating: h.rating || 0, quantityLog: h.quantityLog || '',
+                studyNote: h.studyNote || '', isManual: !!h.isManual, timestamp: h.timestamp || '', date: h.date
             }));
             return { summaryDate: today, dailyMinutes: totalMinutes, dailyGoal: state.dailyGoalMinutes || 240, todayTrees: todayItems.length, todayTasks, todayHistory };
         }
@@ -11322,8 +11325,29 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             } catch (e) {}
         }
 
+        function normalizeNtfyTopic(raw) {
+            return String(raw || '').trim().replace(/^https?:\/\/[^/]+\//i, '').replace(/^\/+/, '').trim();
+        }
+
+        async function postNtfyWithFallback(topic, titleHeader, tagsHeader, bodyText) {
+            const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+            try {
+                return await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Title': titleHeader, 'Priority': 'high', 'Tags': tagsHeader },
+                    body: bodyText
+                });
+            } catch (e) {
+                // Retry as simple CORS request without custom headers in case a proxy/extension blocks OPTIONS preflight
+                return await fetch(url, {
+                    method: 'POST',
+                    body: bodyText
+                });
+            }
+        }
+
         async function sendDuoNtfy(title, message) {
-            const topic = (duoState.config.ntfyTopic || '').trim();
+            const topic = normalizeNtfyTopic(duoState.config.ntfyTopic);
             if (!topic) return;
             const queue = loadNtfyOutbox();
             queue.push({
@@ -11349,8 +11373,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             try {
                 while (queue.length > 0) {
                     const item = queue[0];
-                    const topic = (item.topic || duoState.config.ntfyTopic || '').trim();
-                    if (!topic) {
+                    const topic = normalizeNtfyTopic(item.topic || duoState.config.ntfyTopic);
+                    if (!topic || (item.attempts || 0) >= 25) {
                         queue.shift();
                         saveNtfyOutbox(queue);
                         continue;
@@ -11365,12 +11389,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         bodyText += `\n🕒 زمان ثبت اصلی: ${dStr} ساعت ${tStr}`;
                     }
                     try {
-                        const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                            method: 'POST',
-                            headers: { 'Title': 'Focus Garden Duo', 'Priority': 'high', 'Tags': 'seedling' },
-                            body: bodyText
-                        });
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        const res = await postNtfyWithFallback(topic, 'Focus Garden Duo', 'seedling', bodyText);
+                        if (!res.ok) {
+                            if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+                                queue.shift();
+                                saveNtfyOutbox(queue);
+                                continue;
+                            }
+                            throw new Error('HTTP ' + res.status);
+                        }
                         queue.shift();
                         saveNtfyOutbox(queue);
                         sentCount++;
@@ -11423,21 +11450,17 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         async function testDuoNtfy() {
-            const topic = document.getElementById('duoSetupNtfyTopic').value.trim();
+            const topic = normalizeNtfyTopic(document.getElementById('duoSetupNtfyTopic').value);
             if (!topic) { showToast('ابتدا نام کانال ntfy را وارد کنید.', 'amber'); return; }
             try {
-                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                    method: 'POST',
-                    headers: { 'Title': 'Focus Garden Duo Test', 'Tags': 'tada' },
-                    body: 'تست نوتیفیکیشن باغ تمرکز با موفقیت انجام شد!'
-                });
+                const res = await postNtfyWithFallback(topic, 'Focus Garden Duo Test', 'tada', 'تست نوتیفیکیشن باغ تمرکز با موفقیت انجام شد!');
                 if (!res.ok) {
                     showToast(`خطای سرور ntfy (کد ${res.status})`, 'rose');
                     return;
                 }
                 showToast('پیام تست به ntfy ارسال شد! گوشی خود را چک کنید 📲', 'emerald');
             } catch (e) {
-                showToast(`عدم دسترسی به ntfy.sh (خطای شبکه یا فیلتر بودن بدون VPN)`, 'rose');
+                showToast(`عدم دسترسی به ntfy.sh (${e && e.message ? e.message : 'خطای شبکه'})`, 'rose');
             }
         }
 
