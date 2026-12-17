@@ -11334,43 +11334,24 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 .trim();
         }
 
+        const NTFY_PROXY_BASE = 'https://fg-ntfy-proxy.m-jalili0269.workers.dev';
+
         async function postNtfyWithFallback(topic, titleHeader, tagsHeader, bodyText) {
-            const url = `https://ntfy.sh/${encodeURIComponent(topic)}`;
+            const encodedTopic = encodeURIComponent(topic);
+            const proxyUrl = `${NTFY_PROXY_BASE}/${encodedTopic}`;
+            const directUrl = `https://ntfy.sh/${encodedTopic}`;
             try {
-                return await fetch(url, {
+                return await fetch(proxyUrl, {
                     method: 'POST',
                     headers: { 'Title': titleHeader, 'Priority': 'high', 'Tags': tagsHeader },
                     body: bodyText
                 });
             } catch (e1) {
-                try {
-                    // Fallback 1: simple CORS POST without custom headers (avoids OPTIONS preflight)
-                    return await fetch(url, {
-                        method: 'POST',
-                        body: bodyText
-                    });
-                } catch (e2) {
-                    try {
-                        // Fallback 2: no-cors POST (needed on iOS Safari / WebKit when CORS response headers are blocked)
-                        const opRes = await fetch(url, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            keepalive: true,
-                            body: bodyText
-                        });
-                        if (opRes && opRes.type === 'opaque') {
-                            return { ok: true, status: 200, opaque: true };
-                        }
-                        return opRes;
-                    } catch (e3) {
-                        // Fallback 3: navigator.sendBeacon
-                        if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-                            const queued = navigator.sendBeacon(url, new Blob([bodyText], { type: 'text/plain;charset=UTF-8' }));
-                            if (queued) return { ok: true, status: 200, beacon: true };
-                        }
-                        throw e3;
-                    }
-                }
+                return await fetch(directUrl, {
+                    method: 'POST',
+                    headers: { 'Title': titleHeader, 'Priority': 'high', 'Tags': tagsHeader },
+                    body: bodyText
+                });
             }
         }
 
