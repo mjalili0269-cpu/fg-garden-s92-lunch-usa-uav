@@ -10431,6 +10431,31 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             renderDuoNotifList();
         }
 
+        function formatLastSeenPersian(ts) {
+            if (!ts) return '🌙 آفلاین';
+            const d = new Date(ts);
+            const diffMs = Math.max(0, Date.now() - ts);
+            const mins = Math.floor(diffMs / 60000);
+            if (mins < 1) return '🌙 آخرین بازدید: لحظاتی پیش';
+            if (mins < 60) return `🌙 آخرین بازدید: ${toPersianNum(mins)} دقیقه پیش`;
+            const timeStr = d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+            const seenDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.round((today - seenDay) / 86400000);
+            if (diffDays <= 0) {
+                const hrs = Math.floor(mins / 60);
+                if (hrs < 6) return `🌙 آخرین بازدید: ${toPersianNum(hrs)} ساعت پیش`;
+                return `🌙 آخرین بازدید: امروز ساعت ${timeStr}`;
+            }
+            if (diffDays === 1) return `🌙 آخرین بازدید: دیروز ساعت ${timeStr}`;
+            if (diffDays < 7) {
+                const wk = d.toLocaleDateString('fa-IR', { weekday: 'long' });
+                return `🌙 آخرین بازدید: ${wk} ساعت ${timeStr}`;
+            }
+            return `🌙 آخرین بازدید: ${toPersianNum(diffDays)} روز پیش`;
+        }
+
         function formatRelativeNotifTime(ts) {
             const d = new Date(ts || Date.now());
             const timeStr = d.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
@@ -10636,8 +10661,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 headerDot.className = 'duo-dot-pulse bg-emerald-400';
             } else {
                 onlineDot.className = 'duo-online-dot bg-slate-500';
-                const lastMin = partner.lastSeen ? Math.max(1, Math.round((Date.now() - partner.lastSeen) / 60000)) : null;
-                statusPill.textContent = lastMin ? `🌙 آفلاین (${toPersianNum(lastMin)}د پیش)` : '🌙 آفلاین';
+                statusPill.textContent = formatLastSeenPersian(partner.lastSeen);
                 statusPill.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10';
                 headerDot.className = 'duo-dot-pulse bg-slate-500';
             }
@@ -11133,20 +11157,24 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             if (completedList.length > 0) {
                 html += `<div class="text-xs font-bold text-emerald-300 pt-1">🌳 درخت‌ها و جلسات تکمیل‌شده امروز (${toPersianNum(completedList.length)})</div>`;
-                html += completedList.map(item => `
+                html += completedList.map(item => {
+                    const tsVal = item.ts || item.updatedAt || (item.date ? new Date(item.date + 'T12:00:00').getTime() : 0);
+                    const relLabel = tsVal ? formatRelativeNotifTime(tsVal) : (item.timestamp || item.timeStr || '');
+                    return `
                     <div class="bg-slate-900/75 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <span class="text-2xl shrink-0">${esc(item.emoji || '🌳')}</span>
                             <div class="min-w-0">
                                 <div class="text-xs font-bold text-white truncate">${esc(item.taskTitle || 'تمرکز')}</div>
-                                <div class="text-xs text-slate-300">${toPersianNum(item.duration || 25)} دقیقه • ${esc(item.timestamp || item.timeStr || '')}</div>
+                                <div class="text-xs text-slate-300">${toPersianNum(item.duration || 25)} دقیقه • ${esc(relLabel)}</div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                             <button type="button" data-reaction="🔥" class="fluent-btn fg-icon-btn rounded-xl bg-white/5 hover:bg-white/15 text-base" aria-label="واکنش آتش">🔥</button>
                             <button type="button" data-reaction="👏" class="fluent-btn fg-icon-btn rounded-xl bg-white/5 hover:bg-white/15 text-base" aria-label="واکنش تشویق">👏</button>
                         </div>
-                    </div>`).join('');
+                    </div>`;
+                }).join('');
             }
 
             const pTasks = Array.isArray(partner.todayTasks) ? partner.todayTasks : [];
@@ -11398,12 +11426,19 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             const topic = document.getElementById('duoSetupNtfyTopic').value.trim();
             if (!topic) { showToast('ابتدا نام کانال ntfy را وارد کنید.', 'amber'); return; }
             try {
-                await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
-                    method: 'POST', headers: { 'Title': 'Focus Garden Duo Test', 'Tags': 'tada' },
+                const res = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, {
+                    method: 'POST',
+                    headers: { 'Title': 'Focus Garden Duo Test', 'Tags': 'tada' },
                     body: 'تست نوتیفیکیشن باغ تمرکز با موفقیت انجام شد!'
                 });
+                if (!res.ok) {
+                    showToast(`خطای سرور ntfy (کد ${res.status})`, 'rose');
+                    return;
+                }
                 showToast('پیام تست به ntfy ارسال شد! گوشی خود را چک کنید 📲', 'emerald');
-            } catch (e) { showToast('خطا در ارسال به ntfy.', 'rose'); }
+            } catch (e) {
+                showToast(`عدم دسترسی به ntfy.sh (خطای شبکه یا فیلتر بودن بدون VPN)`, 'rose');
+            }
         }
 
         function playDuoChime(type = 'start') {
