@@ -4707,8 +4707,15 @@
                     const chipCls = isW
                         ? 'bg-stone-800/80 border-stone-500/40 text-stone-300'
                         : (isP ? 'bg-sky-500/15 border-sky-400/35 text-sky-200' : 'bg-emerald-500/15 border-emerald-400/35 text-emerald-200');
-                    return `<button type="button" onclick="openGardenPopover('${esc(t.id)}')" class="text-[11px] px-2.5 py-1 rounded-xl border ${chipCls} hover:brightness-110 transition flex items-center gap-1"><span>${isW ? '🥀' : esc(t.emoji || '🌳')}</span><span class="truncate max-w-[110px]">${esc(t.taskTitle || 'تمرکز')}</span><span class="opacity-75">(${toPersianNum(t.duration || 25)}د)</span></button>`;
+                    return `<button type="button" data-tree-chip-id="${esc(t.id)}" class="text-[11px] px-2.5 py-1 rounded-xl border ${chipCls} hover:brightness-110 transition flex items-center gap-1"><span>${isW ? '🥀' : esc(t.emoji || '🌳')}</span><span class="truncate max-w-[110px]">${esc(t.taskTitle || 'تمرکز')}</span><span class="opacity-75">(${toPersianNum(Number(t.duration) || 25)}د)</span></button>`;
                 }).join('');
+                if (!chipsEl.__fgBound) {
+                    chipsEl.__fgBound = true;
+                    chipsEl.addEventListener('click', (e) => {
+                        const btn = e.target.closest('[data-tree-chip-id]');
+                        if (btn) openGardenPopover(btn.dataset.treeChipId);
+                    });
+                }
             }
 
             if (dayTrees.length === 0) {
@@ -6206,7 +6213,7 @@
             const startDt = new Date(validEnd.getTime() - duration * 60000);
 
             if (taskId) {
-                const linkedTask = state.tasks.find(t => t.id === taskId);
+                const linkedTask = state.tasks.find(t => t.id === taskId && t.date === dateStr);
                 if (linkedTask) {
                     linkedTask.harvestedFruits = linkedTask.harvestedFruits || [];
                     linkedTask.harvestedFruits.push(species.emoji);
@@ -8935,7 +8942,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         function getDayStatsForCalendar(dateStr, dataset) {
             const srcHist = (dataset && dataset.history) || state.history || [];
             const trees = srcHist.filter(h => h.date === dateStr && h.status !== 'withered');
-            const mins = trees.reduce((s, h) => s + (h.duration || 0), 0);
+            const mins = trees.reduce((s, h) => s + (Number(h.duration) || 0), 0);
             const emojis = trees.slice(0, 4).map(h => h.emoji || '🌳').join('');
             return { mins, count: trees.length, emojis };
         }
@@ -9098,7 +9105,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
-                                <span class="text-xs">${day.emojis || ''}</span>
+                                <span class="text-xs">${esc(day.emojis || '')}</span>
                                 <div class="text-left">
                                     <div class="text-xs font-bold ${day.mins > 0 ? 'text-emerald-300' : 'text-slate-400'}">${toPersianNum(day.mins)} دقیقه</div>
                                     <div class="text-[10px] text-slate-400">${toPersianNum(day.count)} درخت</div>
@@ -10175,8 +10182,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         async function duoPost(subPath, data) {
-            if (!duoState.roomKey || !getDuoBaseUrl()) return;
-            try { await fetch(`${getDuoBaseUrl()}/duo_rooms/${duoState.roomKey}/${subPath}.json`, { method: 'POST', body: JSON.stringify(data) }); } catch (e) {}
+            if (!duoState.roomKey || !getDuoBaseUrl()) return false;
+            try {
+                const res = await fetch(`${getDuoBaseUrl()}/duo_rooms/${duoState.roomKey}/${subPath}.json`, { method: 'POST', body: JSON.stringify(data) });
+                return !!(res && res.ok);
+            } catch (e) { return false; }
         }
 
         async function duoDelete(subPath) {
@@ -10880,16 +10890,19 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             if (__flushingDuoFeed) return;
             if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
             if (!duoState.roomKey || !getDuoBaseUrl()) return;
-            let q = loadDuoFeedOutbox();
-            if (!q.length) return;
             __flushingDuoFeed = true;
             try {
-                while (q.length > 0) {
+                while (true) {
+                    const currentRoom = duoState.roomKey;
+                    const q = loadDuoFeedOutbox().filter(x => !x.roomKey || x.roomKey === currentRoom);
+                    if (!q.length) break;
                     const item = q[0];
-                    const ok = await duoPost('feed', item);
+                    const payload = { ...item };
+                    delete payload.roomKey;
+                    const ok = await duoPost('feed', payload);
                     if (!ok) break;
-                    q.shift();
-                    saveDuoFeedOutbox(q);
+                    const latest = loadDuoFeedOutbox().filter(x => !(x.id === item.id && (x.ts || 0) === (item.ts || 0)));
+                    saveDuoFeedOutbox(latest);
                 }
             } finally {
                 __flushingDuoFeed = false;
@@ -10900,6 +10913,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             if (outcome === 'completed' && treeObj) {
                 const feedItem = {
                     id: treeObj.id,
+                    roomKey: duoState.roomKey || '',
                     by: duoState.config.role || 'p1',
                     byName: getMyDisplayName(),
                     avatar: duoState.config.avatar || '🌱',
@@ -10918,8 +10932,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 flushDuoFeedOutbox();
             }
             if (duoState.connected) {
-                duoState.currentSessionId = null;
-                duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload({ status: 'online', sessionStartedAt: null, sessionId: null, isBreak: false }));
+                if (!opts.isManual) {
+                    duoState.currentSessionId = null;
+                    duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload({ status: 'online', sessionStartedAt: null, sessionId: null, isBreak: false }));
+                }
                 if (typeof scheduleDuoCloudBackup === 'function') scheduleDuoCloudBackup();
             }
             if (outcome === 'completed' && treeObj && (duoState.config.ntfyTopic || '').trim()) {
@@ -11340,18 +11356,24 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             const encodedTopic = encodeURIComponent(topic);
             const proxyUrl = `${NTFY_PROXY_BASE}/${encodedTopic}`;
             const directUrl = `https://ntfy.sh/${encodedTopic}`;
+            const fetchTimed = async (u) => {
+                const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const tid = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+                try {
+                    return await fetch(u, {
+                        method: 'POST',
+                        headers: { 'Title': titleHeader, 'Priority': 'high', 'Tags': tagsHeader },
+                        body: bodyText,
+                        signal: ctrl ? ctrl.signal : undefined
+                    });
+                } finally {
+                    if (tid) clearTimeout(tid);
+                }
+            };
             try {
-                return await fetch(proxyUrl, {
-                    method: 'POST',
-                    headers: { 'Title': titleHeader, 'Priority': 'high', 'Tags': tagsHeader },
-                    body: bodyText
-                });
+                return await fetchTimed(proxyUrl);
             } catch (e1) {
-                return await fetch(directUrl, {
-                    method: 'POST',
-                    headers: { 'Title': titleHeader, 'Priority': 'high', 'Tags': tagsHeader },
-                    body: bodyText
-                });
+                return await fetchTimed(directUrl);
             }
         }
 
@@ -11380,12 +11402,13 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             let sentCount = 0;
             let delayedSent = 0;
             try {
-                while (queue.length > 0) {
+                while (true) {
+                    const queue = loadNtfyOutbox();
+                    if (!queue.length) break;
                     const item = queue[0];
                     const topic = normalizeNtfyTopic(item.topic || duoState.config.ntfyTopic);
                     if (!topic || (item.attempts || 0) >= 25) {
-                        queue.shift();
-                        saveNtfyOutbox(queue);
+                        saveNtfyOutbox(loadNtfyOutbox().filter(x => x.id !== item.id));
                         continue;
                     }
                     let bodyText = `${item.title}\n${item.message}`;
@@ -11401,19 +11424,17 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         const res = await postNtfyWithFallback(topic, 'Focus Garden Duo', 'seedling', bodyText);
                         if (!res.ok) {
                             if (res.status >= 400 && res.status < 500 && res.status !== 429) {
-                                queue.shift();
-                                saveNtfyOutbox(queue);
+                                saveNtfyOutbox(loadNtfyOutbox().filter(x => x.id !== item.id));
                                 continue;
                             }
                             throw new Error('HTTP ' + res.status);
                         }
-                        queue.shift();
-                        saveNtfyOutbox(queue);
+                        saveNtfyOutbox(loadNtfyOutbox().filter(x => x.id !== item.id));
                         sentCount++;
                         if (isDelayed) delayedSent++;
                     } catch (err) {
-                        item.attempts = (item.attempts || 0) + 1;
-                        saveNtfyOutbox(queue);
+                        const latest = loadNtfyOutbox().map(x => x.id === item.id ? { ...x, attempts: (x.attempts || 0) + 1 } : x);
+                        saveNtfyOutbox(latest);
                         break;
                     }
                 }
@@ -11631,7 +11652,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         return true;
                     }
                     if (manual) showToast('هنوز پشتیبان ابری برای این جایگاه ثبت نشده است.', 'amber');
-                    return false;
+                    return 'empty';
                 }
                 mergeAndApplyCloudBackup(cloud, forceRoleLoad);
                 try { safeStorage.setItem(DUO_STORAGE_KEY + '_role_' + role, JSON.stringify(buildCloudBackupPayload())); } catch (e) {}
@@ -11643,8 +11664,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         async function syncCloudBackupOnConnect(forceRoleLoad = false) {
-            await pullCloudBackup(false, forceRoleLoad);
-            if (!forceRoleLoad && ((state.history && state.history.length > 0) || (state.tasks && state.tasks.length > 0))) {
+            const pullRes = await pullCloudBackup(false, forceRoleLoad);
+            if (!forceRoleLoad && (pullRes === true || pullRes === 'empty') && ((state.history && state.history.length > 0) || (state.tasks && state.tasks.length > 0))) {
                 await pushCloudBackup(true);
             }
             if (typeof flushDuoFeedOutbox === 'function') await flushDuoFeedOutbox();
@@ -14542,6 +14563,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     this.dragRingMesh.visible = false;
 
                     if (dt.moved && dt.canDrag) {
+                        this._lastSelectTs = Date.now();
                         var pos = dt.entry.group.position;
                         var sy = this._getSurfaceHeightAt(pos.x, pos.z);
                         pos.y = sy;
@@ -15005,6 +15027,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             if (pendingSnapshot) {
                 renderer3D.syncScene(pendingSnapshot);
+            }
+            var sec = document.getElementById('gardenColumnSection');
+            if (sec && (sec.classList.contains('hidden') || sec.offsetParent === null) && !document.body.classList.contains('fg-garden-fullscreen')) {
+                renderer3D._stopLoop();
             }
         }).catch(function (err) {
             mounting = false;
