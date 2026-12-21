@@ -820,30 +820,264 @@
                 radial-gradient(at 78% 88%, rgba(99, 102, 241, 0.20) 0px, transparent 50%) !important;
             background-attachment: fixed;
         }
+        /* =========================================================
+         * APPLE LIQUID GLASS OVERHAUL, NON-OVERLAP SIZING,
+         * SLIDING MOBILE DOCK & ICON/TAB MORPH TRANSITIONS
+         * ========================================================= */
         .fluent-card {
-            background: linear-gradient(140deg, rgba(255, 255, 255, 0.10) 0%, rgba(167, 139, 250, 0.06) 35%, rgba(19, 14, 38, 0.62) 100%) !important;
-            backdrop-filter: blur(20px) saturate(195%) brightness(1.04) !important;
-            -webkit-backdrop-filter: blur(20px) saturate(195%) brightness(1.04) !important;
-            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 24px !important;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.105) 0%, rgba(167, 139, 250, 0.055) 38%, rgba(16, 14, 34, 0.64) 100%) !important;
+            backdrop-filter: blur(26px) saturate(205%) brightness(1.04) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(205%) brightness(1.04) !important;
+            border: 1px solid rgba(255, 255, 255, 0.17) !important;
             box-shadow:
-                inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
-                inset 1px 0 0 rgba(255, 255, 255, 0.10),
-                inset 0 -1px 0 rgba(167, 139, 250, 0.14),
-                0 18px 42px -14px rgba(2, 4, 18, 0.72) !important;
+                inset 0 1px 0 rgba(255, 255, 255, 0.30),
+                inset 0 -1px 0 rgba(167, 139, 250, 0.12),
+                0 18px 40px -16px rgba(2, 4, 20, 0.72) !important;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
         .fg-glass-surface,
         #timerFocusCard,
         #desktopSidebarNav {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(167, 139, 250, 0.12) 28%, rgba(21, 16, 44, 0.68) 68%, rgba(11, 8, 25, 0.82) 100%) !important;
-            backdrop-filter: blur(26px) saturate(220%) brightness(1.07) !important;
-            -webkit-backdrop-filter: blur(26px) saturate(220%) brightness(1.07) !important;
-            border: 1px solid rgba(226, 214, 255, 0.28) !important;
+            border-radius: 26px !important;
+            background: linear-gradient(138deg, rgba(255, 255, 255, 0.145) 0%, rgba(167, 139, 250, 0.10) 32%, rgba(18, 15, 38, 0.70) 70%, rgba(10, 9, 24, 0.84) 100%) !important;
+            backdrop-filter: blur(30px) saturate(215%) brightness(1.06) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(215%) brightness(1.06) !important;
+            border: 1px solid rgba(226, 214, 255, 0.24) !important;
             box-shadow:
-                inset 0 1.5px 0 rgba(255, 255, 255, 0.44),
-                inset 1px 0 0 rgba(255, 255, 255, 0.20),
-                inset 0 -1.5px 0 rgba(94, 234, 212, 0.18),
-                0 24px 54px -14px rgba(2, 4, 18, 0.82) !important;
+                inset 0 1.2px 0 rgba(255, 255, 255, 0.40),
+                inset 1px 0 0 rgba(255, 255, 255, 0.14),
+                inset 0 -1px 0 rgba(94, 234, 212, 0.16),
+                0 22px 50px -16px rgba(2, 4, 20, 0.80) !important;
         }
+        /* Strict non-overlap clearance between mobile dock, popover & workspace */
+        @media (max-width: 1023px) {
+            body {
+                padding-bottom: calc(112px + env(safe-area-inset-bottom, 18px)) !important;
+            }
+            #gardenTreePopover {
+                bottom: calc(90px + env(safe-area-inset-bottom, 14px)) !important;
+                max-height: calc(100dvh - 140px) !important;
+                overflow-y: auto !important;
+            }
+            body.fg-garden-fullscreen #gardenTreePopover {
+                bottom: 58px !important;
+            }
+        }
+        #appMainWorkspace > section,
+        #plannerTabsCard,
+        #islandShowcaseCard,
+        #timerColumnSection > div {
+            min-width: 0;
+            box-sizing: border-box;
+        }
+        #plannerTabsCard > div:first-child {
+            row-gap: 10px;
+        }
+        /* Explicit non-overlapping spacing for timer cards & inner strips (never relies on missing Tailwind utilities) */
+        #timerColumnSection {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 16px !important;
+        }
+        #timerFocusCard {
+            gap: 12px !important;
+        }
+        #focusMiniCompanionBar {
+            margin-bottom: 6px !important;
+            gap: 10px !important;
+            flex-wrap: wrap !important;
+        }
+        #focusMiniCompanionBar + .fg-mobile-only {
+            margin-top: 2px !important;
+            margin-bottom: 8px !important;
+        }
+        #focusStageGrid {
+            margin-top: 6px !important;
+            margin-bottom: 6px !important;
+        }
+        #focusLyricQuoteCard {
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        #focusHomeSummaryStrip {
+            display: grid !important;
+            gap: 14px !important;
+            margin-top: 0 !important;
+        }
+        #appMainWorkspace {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 16px !important;
+        }
+        #gardenColumnSection,
+        #duoPartnerSection {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 16px !important;
+        }
+        #gardenColumnSection.fg-view-hidden,
+        #duoPartnerSection.fg-view-hidden,
+        #timerColumnSection.fg-view-hidden {
+            display: none !important;
+        }
+        /* True Crystal-Clear Apple Liquid Glass Sliding Pill Mobile Dock */
+        #mobileGlassDock.liquid-dock {
+            position: fixed !important;
+            bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+            left: 14px !important;
+            right: 14px !important;
+            max-width: 440px !important;
+            margin: 0 auto !important;
+            padding: 5px !important;
+            gap: 4px !important;
+            border-radius: 999px !important;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(16, 18, 36, 0.28) 100%) !important;
+            backdrop-filter: blur(18px) saturate(210%) brightness(1.08) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(210%) brightness(1.08) !important;
+            border: 1px solid rgba(255, 255, 255, 0.34) !important;
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.56),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+                0 14px 36px -8px rgba(0, 0, 0, 0.55) !important;
+            isolation: isolate;
+        }
+        html[data-theme="light"] #mobileGlassDock.liquid-dock {
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.18) 52%, rgba(235, 244, 255, 0.28) 100%) !important;
+            backdrop-filter: blur(18px) saturate(200%) brightness(1.06) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.06) !important;
+            border: 1px solid rgba(255, 255, 255, 0.78) !important;
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+                inset 0 -1px 2px rgba(15, 23, 42, 0.07),
+                0 14px 34px -8px rgba(15, 23, 42, 0.18) !important;
+        }
+        .fg-dock-thumb {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            width: calc(25% - 6px);
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 0;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.10) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.40);
+            box-shadow:
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.10),
+                0 4px 14px -2px rgba(0, 0, 0, 0.28);
+            transition: transform 0.42s cubic-bezier(0.32, 1.18, 0.42, 1), width 0.36s cubic-bezier(0.32, 1.18, 0.42, 1);
+            will-change: transform, width;
+        }
+        html[data-theme="light"] .fg-dock-thumb {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.32) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.90);
+            box-shadow:
+                inset 0 1.5px 1px #ffffff,
+                inset 0 -1px 1px rgba(15, 23, 42, 0.06),
+                0 4px 14px -2px rgba(15, 23, 42, 0.12);
+        }
+        #mobileGlassDock .liquid-dock-btn {
+            position: relative;
+            z-index: 1;
+            min-height: 48px !important;
+            border-radius: 999px !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            gap: 2px;
+            transition: transform 0.2s cubic-bezier(0.32, 1.2, 0.4, 1), color 0.24s ease !important;
+        }
+        #mobileGlassDock .liquid-dock-btn:active,
+        .fg-side-nav-btn:active {
+            transform: scale(0.92) !important;
+        }
+        #mobileGlassDock .liquid-dock-btn.active {
+            background: transparent !important;
+            box-shadow: none !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="light"] #mobileGlassDock .liquid-dock-btn.active {
+            background: transparent !important;
+            box-shadow: none !important;
+            color: #4c1d95 !important;
+        }
+        #mobileGlassDock .liquid-dock-btn svg,
+        .fg-side-nav-btn svg {
+            transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), stroke-width 0.22s ease, fill-opacity 0.24s ease, filter 0.28s ease;
+            fill: currentColor;
+            fill-opacity: 0;
+        }
+        #mobileGlassDock .liquid-dock-btn.active svg,
+        .fg-side-nav-btn.active svg {
+            transform: scale(1.18) translateY(-1px);
+            stroke-width: 2.35;
+            fill-opacity: 0.18;
+            filter: drop-shadow(0 2px 8px rgba(167, 139, 250, 0.45));
+        }
+        #mobileGlassDock .liquid-dock-btn span {
+            font-size: 11px;
+            letter-spacing: -0.01em;
+            transition: transform 0.26s ease, font-weight 0.2s ease, opacity 0.2s ease;
+            opacity: 0.78;
+        }
+        #mobileGlassDock .liquid-dock-btn.active span {
+            opacity: 1;
+            font-weight: 800;
+            transform: translateY(-0.5px);
+        }
+        /* Tailored Icon Morph Animations on Click */
+        @keyframes fgIconMorphFocus {
+            0% { transform: scale(0.86) rotate(-18deg); }
+            55% { transform: scale(1.26) rotate(8deg); }
+            100% { transform: scale(1.18) translateY(-1px) rotate(0deg); }
+        }
+        @keyframes fgIconMorphIsland {
+            0% { transform: scale(0.82) translateY(3px); }
+            52% { transform: scale(1.28) translateY(-4px) rotate(-5deg); }
+            100% { transform: scale(1.18) translateY(-1px) rotate(0deg); }
+        }
+        @keyframes fgIconMorphTasks {
+            0% { transform: scale(0.84) rotate(8deg); }
+            55% { transform: scale(1.26) rotate(-6deg); }
+            100% { transform: scale(1.18) translateY(-1px) rotate(0deg); }
+        }
+        @keyframes fgIconMorphDuo {
+            0% { transform: scale(0.84); }
+            45% { transform: scale(1.30) translateY(-2px); }
+            75% { transform: scale(1.08); }
+            100% { transform: scale(1.18) translateY(-1px); }
+        }
+        .fg-icon-morph-focus svg { animation: fgIconMorphFocus 0.48s cubic-bezier(0.32, 1.28, 0.42, 1) !important; }
+        .fg-icon-morph-island svg { animation: fgIconMorphIsland 0.52s cubic-bezier(0.32, 1.28, 0.42, 1) !important; }
+        .fg-icon-morph-tasks svg { animation: fgIconMorphTasks 0.46s cubic-bezier(0.32, 1.28, 0.42, 1) !important; }
+        .fg-icon-morph-duo svg { animation: fgIconMorphDuo 0.52s cubic-bezier(0.32, 1.28, 0.42, 1) !important; }
+
+        /* Smooth View & Sub-Tab Enter Transition */
+        @keyframes fgViewEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(12px) scale(0.986);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .fg-view-enter {
+            animation: fgViewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .fg-dock-thumb,
+            #mobileGlassDock .liquid-dock-btn svg,
+            .fg-side-nav-btn svg { transition: none !important; }
+            .fg-view-enter,
+            .fg-icon-morph-focus svg,
+            .fg-icon-morph-island svg,
+            .fg-icon-morph-tasks svg,
+            .fg-icon-morph-duo svg { animation: none !important; }
+        }
+
         /* Dense High-Clarity Frosted Glass for Floating Menus & Modals (Zero Background Bleed) */
         #toolsPopover,
         #soundMixerPopover,
@@ -2839,6 +3073,13 @@
   <rect x="3" y="4" width="6" height="6" rx="1" /></svg>
                             <span>برنامه روز</span>
                         </button>
+                        <button onclick="switchMainTab('calendar')" id="tabCalendarBtn" class="fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-svg w-4 h-4 text-sky-400"><path d="M8 2v4" />
+  <path d="M16 2v4" />
+  <rect width="18" height="18" x="3" y="4" rx="2" />
+  <path d="M3 10h18" /></svg>
+                            <span>تقویم من</span>
+                        </button>
                         <button onclick="switchMainTab('greenhouse')" id="tabGreenhouseBtn" class="fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-svg w-4 h-4 text-emerald-400"><path d="M3 3v16a2 2 0 0 0 2 2h16" />
   <path d="M18 17V9" />
@@ -2850,10 +3091,6 @@
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-svg w-4 h-4 text-amber-400"><path d="M12 5v16" />
   <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
                             <span>کلکسیون گیاهان</span>
-                        </button>
-                        <button onclick="switchMainTab('calendar')" id="tabCalendarBtn" class="fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5">
-                            <span>📅</span>
-                            <span>تقویم من</span>
                         </button>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -3216,6 +3453,7 @@
 
     <!-- MOBILE LIQUID GLASS BOTTOM DOCK -->
     <nav id="mobileGlassDock" class="liquid-dock" aria-label="ناوبری سریع موبایل">
+        <div id="fgDockThumb" class="fg-dock-thumb" aria-hidden="true"></div>
         <button type="button" onclick="switchAppView('focus')" data-nav-view="focus" class="liquid-dock-btn active" aria-label="بخش تایمر تمرکز">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-4 h-4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <span>تمرکز</span>
@@ -8839,11 +9077,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn');
                 if (!content || !btn) return;
                 if (t === tab) {
-                    content.classList.remove('hidden');
-                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950';
+                    content.classList.remove('hidden', 'fg-view-enter');
+                    void content.offsetWidth;
+                    content.classList.add('fg-view-enter');
+                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition-all duration-200';
                 } else {
                     content.classList.add('hidden');
-                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/5';
+                    content.classList.remove('fg-view-enter');
+                    btn.className = 'fluent-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/5 transition-all duration-200';
                 }
             });
             if (tab === 'calendar') renderPersonalCalendar();
@@ -9602,10 +9843,42 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             }
 
             document.querySelectorAll('[data-nav-view]').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.navView === normalized);
+                const isTarget = btn.dataset.navView === normalized;
+                btn.classList.toggle('active', isTarget);
+                ['focus', 'island', 'tasks', 'duo'].forEach(k => btn.classList.remove('fg-icon-morph-' + k));
+                if (isTarget) {
+                    void btn.offsetWidth;
+                    btn.classList.add('fg-icon-morph-' + normalized);
+                }
+            });
+            updateMobileDockThumb(normalized);
+            const activeViews = normalized === 'focus' ? [timerSec]
+                : (normalized === 'island' ? [gardenSec, islandCard]
+                : (normalized === 'tasks' ? [gardenSec, plannerCard] : [duoSec]));
+            activeViews.forEach(el => {
+                if (!el) return;
+                el.classList.remove('fg-view-enter');
+                void el.offsetWidth;
+                el.classList.add('fg-view-enter');
             });
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        function updateMobileDockThumb(activeView) {
+            const dock = document.getElementById('mobileGlassDock');
+            const thumb = document.getElementById('fgDockThumb');
+            if (!dock || !thumb) return;
+            const targetBtn = dock.querySelector(`[data-nav-view="${activeView || state.activeView || 'focus'}"]`) || dock.querySelector('[data-nav-view]');
+            if (!targetBtn) return;
+            const dockRect = dock.getBoundingClientRect();
+            if (!dockRect.width) return;
+            const btnRect = targetBtn.getBoundingClientRect();
+            const offsetLeft = btnRect.left - dockRect.left - 5;
+            thumb.style.width = `${btnRect.width}px`;
+            thumb.style.transform = `translateX(${offsetLeft}px)`;
+        }
+        window.addEventListener('resize', () => { updateMobileDockThumb(state.activeView || 'focus'); });
+        setTimeout(() => { updateMobileDockThumb(state.activeView || 'focus'); }, 120);
 
         function mobileJumpTo(sectionKey) {
             switchAppView(sectionKey);
