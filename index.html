@@ -5936,10 +5936,14 @@
         }
 
         const CATEGORIES = {
-            study: { label: 'مطالعه درسی', emoji: '🟣', color: '#a855f7', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
-            book:  { label: 'کتاب‌خوانی', emoji: '🟢', color: '#10b981', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-            work:  { label: 'پروژه و کار', emoji: '🔵', color: '#3b82f6', badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
-            skill: { label: 'مهارت و ورزش', emoji: '🟠', color: '#f59e0b', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
+            study:  { label: 'مطالعه درسی',   emoji: '📚', color: '#a855f7', badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30' },
+            book:   { label: 'کتاب‌خوانی',    emoji: '📖', color: '#10b981', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+            work:   { label: 'پروژه و پژوهش', emoji: '💼', color: '#3b82f6', badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30' },
+            skill:  { label: 'مهارت و زبان',  emoji: '🎯', color: '#f59e0b', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+            health: { label: 'ورزش و سلامت',  emoji: '🏃', color: '#22c55e', badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+            chores: { label: 'کار روزمره',    emoji: '🧹', color: '#64748b', badgeClass: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
+            rest:   { label: 'استراحت مفید',  emoji: '🍵', color: '#38bdf8', badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+            fun:    { label: 'تفریح (خرج)',   emoji: '🎮', color: '#f4c95d', badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
         };
 
         /**************************************************************
@@ -7311,10 +7315,13 @@
                     if (!state.tombstones) state.tombstones = {};
                     state.tombstones[String(historyId)] = Date.now();
                     state.history = state.history.filter(h => String(h.id) !== String(historyId));
+                    if (typeof window.fgP2RemoveLogForTree === 'function') {
+                        window.fgP2RemoveLogForTree(historyId);
+                    }
                     saveData();
                     closeGardenPopover();
                     renderAllStatsAndLists();
-                    showToast('درخت از جزیره حذف شد', 'amber');
+                    showToast('درخت و امتیاز مرتبط از جزیره حذف شد', 'amber');
                 };
             }
 
@@ -8384,6 +8391,7 @@
             triggerCelebrationConfetti();
             openSessionLogModal(newTree);
             drawPiPCanvas();
+            if (typeof window.fgP2RecordLiveSession === 'function') window.fgP2RecordLiveSession(newTree);
             if (typeof duoOnSessionEnd === 'function') duoOnSessionEnd('completed', newTree);
             fireEndSessionNotification(newTree);
         }
@@ -8468,7 +8476,7 @@
             const category = document.getElementById('manualCategorySelect').value || 'study';
             const durChoice = document.getElementById('manualDurationSelect').value;
             const duration = durChoice === 'custom'
-                ? Math.max(5, Math.min(300, parseInt(document.getElementById('manualCustomDurationInput').value, 10) || 30))
+                ? Math.max(1, Math.min(720, parseInt(document.getElementById('manualCustomDurationInput').value, 10) || 30))
                 : (parseInt(durChoice, 10) || 60);
             const dateStr = document.getElementById('manualDateInput').value || state.selectedDate || getTodayStr();
             const timeStr = document.getElementById('manualTimeInput').value || '12:00';
@@ -17791,7 +17799,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         <div id="fgP2PenaltyStatusTitle" style="font-weight:800;font-size:0.9rem;">فعلاً همه گزارش داده‌اند</div>
                         <div id="fgP2PenaltyStatusSub" class="fg-p2-hint">گردونه فقط بعد از عبور از مهلت ۰۲:۰۰ بامداد و نبودن روز چای فعال می‌شود.</div>
                     </div>
-                    <button type="button" id="fgP2CompletePenaltyBtn" class="fg-p2-btn fg-p2-btn-sm fg-p2-btn-primary" style="display:none;">انجام شد ✓</button>
+                    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;"><button type="button" id="fgP2CompletePenaltyBtn" class="fg-p2-btn fg-p2-btn-sm fg-p2-btn-primary" style="display:none;">انجام شد ✓</button><button type="button" id="fgP2CancelDemoPenaltyBtn" class="fg-p2-btn fg-p2-btn-sm fg-p2-btn-ghost" style="display:none;">لغو تست</button></div>
                 </div>
 
                 <div class="fg-p2-toggle-row">
@@ -18394,7 +18402,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             ts: Date.now()
         };
         p2Data.logs.unshift(entry);
-        saveP2Data();
+        saveP2Data(false);
         return entry;
     }
 
@@ -18433,6 +18441,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 hourNum: validEnd.getHours(),
                 timestamp: validEnd.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
             };
+            if (entry.minutes >= 90 && Number(cat.multiplier) >= 1.0) {
+                state.elixirs = (state.elixirs || 0) + 1;
+                p2Toast('🧪 پاداش پارت ۹۰ دقیقه‌ای: ۱ اکسیر حیات دریافت کردید!', 'indigo');
+            }
             entry.liveTreeId = 'qk_' + newTree.id;
             saveP2Data(false);
             state.history.unshift(newTree);
@@ -18588,7 +18600,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             restDay: p2Data.restDaysByWeek[weekKey] === key,
             ts: Date.now()
         };
-        saveP2Data();
+        saveP2Data(false);
         renderCloseoutTab();
         updateDayCloseBadge();
         if (typeof renderVaultAndWheel === 'function') renderVaultAndWheel();
@@ -18723,7 +18735,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 p2Data.restDaysByWeek[weekKey] = key;
                 p2Toast('☕ روز چای بی‌عذاب‌وجدان فعال شد!', 'emerald');
             }
-            saveP2Data();
+            saveP2Data(false);
             renderCloseoutTab();
         });
 
@@ -18943,22 +18955,28 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
         if (demoToggle) demoToggle.setAttribute('aria-checked', p2Data.wheelDemoMode ? 'true' : 'false');
 
+        const cancelDemoBtn = $('fgP2CancelDemoPenaltyBtn');
         if (gate.hasPending) {
+            const who = p2Data.activePenalty.assignee ? ` (${p2Data.activePenalty.assignee})` : '';
+            const demoTag = p2Data.activePenalty.isDemo ? ' [آزمایشی]' : '';
             if (banner) banner.classList.remove('is-clear');
-            if (title) title.textContent = 'مجازات فعال در انتظار انجام:';
+            if (title) title.textContent = `مجازات فعال در انتظار انجام${who}${demoTag}:`;
             if (sub) sub.textContent = p2Data.activePenalty.text;
             if (doneBtn) doneBtn.style.display = '';
-            if (resultEl) resultEl.textContent = `🎯 ${p2Data.activePenalty.text}`;
+            if (cancelDemoBtn) cancelDemoBtn.style.display = p2Data.activePenalty.isDemo ? '' : 'none';
+            if (resultEl) resultEl.textContent = `🎯 ${p2Data.activePenalty.text}${who}`;
         } else if (gate.selfMissed) {
             if (banner) banner.classList.remove('is-clear');
             if (title) title.textContent = `گزارش ${p2Fa(gate.yesterdayKey)} ثبت نشده بود`;
-            if (sub) sub.textContent = 'مهلت ۰۲:۰۰ بامداد گذشته و روز چای هم فعال نبود؛ گردونه آماده است.';
+            if (sub) sub.textContent = `مهلت ۰${p2Fa(p2Data.graceHour)}:۰۰ بامداد گذشته و روز چای هم فعال نبود؛ گردونه آماده است.`;
             if (doneBtn) doneBtn.style.display = 'none';
+            if (cancelDemoBtn) cancelDemoBtn.style.display = 'none';
         } else {
             if (banner) banner.classList.add('is-clear');
             if (title) title.textContent = 'فعلاً همه گزارش داده‌اند ✓';
             if (sub) sub.textContent = `گردونه فقط بعد از عبور از مهلت ۰${p2Fa(p2Data.graceHour)}:۰۰ بامداد و نبودن روز چای فعال می‌شود.`;
             if (doneBtn) doneBtn.style.display = 'none';
+            if (cancelDemoBtn) cancelDemoBtn.style.display = 'none';
         }
 
         if (spinBtn) spinBtn.disabled = uiState.isSpinning || !gate.canSpin || p2Data.penalties.length === 0;
@@ -19001,10 +19019,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
         const finishSpin = () => {
             uiState.isSpinning = false;
+            const assigneeName = (typeof getMyDisplayName === 'function') ? getMyDisplayName() : 'من';
+            const assigneeRole = (typeof duoState !== 'undefined' && duoState && duoState.config && duoState.config.role) ? duoState.config.role : '';
             p2Data.activePenalty = {
                 id: 'ap_' + Date.now(),
                 text: winner.text,
                 targetDateKey: gate.yesterdayKey,
+                assignee: assigneeName,
+                assigneeRole: assigneeRole,
                 isDemo: Boolean(p2Data.wheelDemoMode),
                 spunAt: Date.now(),
                 completed: false
@@ -19131,8 +19153,18 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const demoToggle = $('fgP2WheelDemoToggle');
         if (demoToggle) demoToggle.addEventListener('click', () => {
             p2Data.wheelDemoMode = !p2Data.wheelDemoMode;
+            saveP2Data(false);
+            renderWheelTab();
+        });
+
+        const cancelDemoBtn = $('fgP2CancelDemoPenaltyBtn');
+        if (cancelDemoBtn) cancelDemoBtn.addEventListener('click', () => {
+            if (!p2Data.activePenalty || !p2Data.activePenalty.isDemo) return;
+            p2Data.activePenalty = null;
             saveP2Data();
             renderWheelTab();
+            renderInlineDuoSummary();
+            p2Toast('نتیجهٔ آزمایشی گردونه پاک شد', 'sky');
         });
 
         const spinBtn = $('fgP2SpinWheelBtn');
@@ -19180,7 +19212,45 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         } catch (e) { /* keep UI alive */ }
     }
 
-    // Hook called from saveSessionLogDetails() for live-timer sessions (+10% bonus)
+    function syncLegacyCategoriesMap() {
+        try {
+            if (typeof CATEGORIES === 'undefined' || !CATEGORIES) return;
+            (p2Data.categories || []).forEach(c => {
+                if (!c || !c.id) return;
+                const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(String(c.color || '')) ? String(c.color) : '#34d399';
+                CATEGORIES[c.id] = {
+                    label: c.label || c.id,
+                    emoji: c.emoji || '✨',
+                    color: safeColor,
+                    badgeClass: (CATEGORIES[c.id] && CATEGORIES[c.id].badgeClass) || 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                };
+            });
+        } catch (e) { /* ignore */ }
+    }
+    syncLegacyCategoriesMap();
+
+    // Remove linked P2 log entry when a tree is deleted from the garden
+    window.fgP2RemoveLogForTree = function (historyId) {
+        if (!historyId) return;
+        const sid = String(historyId);
+        const before = p2Data.logs.length;
+        p2Data.logs = p2Data.logs.filter(l => {
+            if (!l) return false;
+            const tag = String(l.liveTreeId || '');
+            return tag !== 'live_' + sid && tag !== 'man_' + sid && tag !== 'qk_' + sid;
+        });
+        if (p2Data.logs.length !== before) {
+            saveP2Data(false);
+            renderQuickAll();
+            renderVaultAndWheel();
+            if (typeof renderPersonalCalendar === 'function') {
+                const calTab = document.getElementById('tabCalendarContent');
+                if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+            }
+        }
+    };
+
+    // Hook called from completeSessionSuccess()/saveSessionLogDetails() for live-timer sessions (+10% bonus)
     window.fgP2RecordLiveSession = function (item) {
         if (!item) return;
         const minutes = Math.max(1, Number(item.duration || item.minutes || item.targetDuration || 25));
@@ -19192,8 +19262,9 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const liveTag = 'live_' + String(item.id || '');
         if (item.id && p2Data.logs.some(l => l.liveTreeId === liveTag)) return;
 
+        const logicalKey = item.endedAt ? getLogicalDateKey(new Date(item.endedAt).getTime()) : getLogicalDateKey();
         const entry = addLogEntry({
-            dateKey: (item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) ? item.date : getLogicalDateKey(),
+            dateKey: logicalKey,
             categoryId: catId,
             minutes,
             effort: 'normal',
@@ -19423,7 +19494,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     dateKey: getLogicalDateKey(),
                     ts: Date.now()
                 });
-                saveP2Data();
+                saveP2Data(false);
                 syncVaultScopeUI();
                 p2Toast(`تفریح شخصی «${rw.title}» باز شد (سهم مشترک دست‌نخورده ماند!)`, 'emerald');
             });
@@ -19433,7 +19504,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             btn.addEventListener('click', () => {
                 const id = btn.getAttribute('data-p2-del-prw');
                 p2Data.rewards = p2Data.rewards.filter(x => x.id !== id);
-                saveP2Data();
+                saveP2Data(false);
                 syncVaultScopeUI();
             });
         });
@@ -19635,6 +19706,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             if (changed) {
                 _rawSaveP2();
+                syncLegacyCategoriesMap();
                 renderQuickAll();
                 renderVaultAndWheel();
                 if (window.fgP2SyncTaskForm) window.fgP2SyncTaskForm();
