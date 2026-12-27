@@ -7885,7 +7885,7 @@
          * 6. MAIN FOCUS TREE & DELTA-TIME POMODORO ENGINE
          **************************************************************/
         function getCurrentSpeciesObj() {
-            const tier = DURATION_TIERS[state.selectedDuration] || DURATION_TIERS[60];
+            const tier = resolveDurationTier(state.selectedDuration);
             return tier.species.find(s => s.id === state.selectedSpeciesId) || tier.species[0];
         }
 
@@ -11081,7 +11081,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                                 </div>
                                 <div class="flex items-center gap-2 mt-1 flex-wrap">
                                     <span class="text-xs px-2 py-0.5 rounded-md border ${cat.badgeClass}">${esc(cat.emoji)} ${esc(cat.label)}</span>
-                                    <span class="text-xs text-slate-300">⏱️ ${toPersianNum(targetParts)} پارت ${esc(tier.label)}</span>
+                                    <span class="text-xs text-slate-300">⏱️ ${toPersianNum(targetParts)} پارت ${toPersianNum(task.targetDuration || 60)} دقیقه</span>
                                 </div>
                             </div>
                         </div>
