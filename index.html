@@ -8531,11 +8531,17 @@
             renderAllStatsAndLists();
             triggerCelebrationConfetti();
             openGardenPopover(newTree.id);
+            let earnedPts = 0;
+            if (typeof window.fgP2RecordManualSession === 'function') {
+                const manEntry = window.fgP2RecordManualSession(newTree);
+                if (manEntry && typeof manEntry.points === 'number') earnedPts = manEntry.points;
+            }
             if (typeof duoOnSessionEnd === 'function') duoOnSessionEnd('completed', newTree, { isManual: true });
             if (typeof notifyDuoEvent === 'function') {
-                notifyDuoEvent(species.emoji, 'ثبت فعالیت خارج از تایمر', `${title} (${toPersianNum(duration)} دقیقه)`, 'emerald');
+                const ptsSuffix = earnedPts > 0 ? ` • +${toPersianNum(earnedPts)} امتیاز` : '';
+                notifyDuoEvent(species.emoji, 'ثبت فعالیت خارج از تایمر', `${title} (${toPersianNum(duration)} دقیقه${ptsSuffix})`, 'emerald');
             }
-            showToast(`${species.emoji} فعالیت «${title}» در باغچه و اعلان‌ها ثبت شد!`, 'emerald');
+            showToast(`${species.emoji} فعالیت «${title}» در باغچه، تقویم، امتیازها و اعلان‌ها ثبت شد!`, 'emerald');
         }
 
         function resetSessionUI() {
@@ -18392,11 +18398,68 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         return entry;
     }
 
+    function syncQuickLogToHistory(entry, cat) {
+        if (!entry || !cat || cat.id === 'fun') return null;
+        if (typeof state === 'undefined' || !state || !Array.isArray(state.history)) return null;
+        try {
+            const species = (typeof getSpeciesForDuration === 'function')
+                ? getSpeciesForDuration(entry.minutes)
+                : { id: 'quick', name: cat.label || 'ثبت سریع', emoji: cat.emoji || '🌱' };
+            const nowDt = new Date();
+            const isToday = entry.dateKey === getLogicalDateKey();
+            const endDt = isToday ? nowDt : new Date(entry.dateKey + 'T12:00:00');
+            const validEnd = isNaN(endDt.getTime()) ? nowDt : endDt;
+            const startDt = new Date(validEnd.getTime() - entry.minutes * 60000);
+            const title = entry.note || cat.label || 'ثبت سریع';
+            const newTree = {
+                id: 'h_qk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+                date: entry.dateKey,
+                duration: entry.minutes,
+                speciesId: species.id,
+                speciesName: species.name,
+                emoji: cat.emoji || species.emoji || '🌱',
+                category: cat.id,
+                taskTitle: title,
+                status: 'alive',
+                rating: entry.rating || 3,
+                quantityLog: '',
+                studyNote: entry.note ? '' : 'ثبت سریع',
+                isManual: true,
+                isQuickLog: true,
+                quickLogId: entry.id,
+                startedAt: startDt.toISOString(),
+                endedAt: validEnd.toISOString(),
+                updatedAt: Date.now(),
+                hourNum: validEnd.getHours(),
+                timestamp: validEnd.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+            };
+            entry.liveTreeId = 'qk_' + newTree.id;
+            saveP2Data(false);
+            state.history.unshift(newTree);
+            if (typeof saveData === 'function') saveData();
+            if (typeof renderAllStatsAndLists === 'function') renderAllStatsAndLists();
+            if (typeof renderPersonalCalendar === 'function') {
+                const calTab = document.getElementById('tabCalendarContent');
+                if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+            }
+            if (typeof duoOnSessionEnd === 'function') {
+                duoOnSessionEnd('completed', newTree, { isManual: true });
+            }
+            if (typeof notifyDuoEvent === 'function') {
+                notifyDuoEvent(newTree.emoji, 'ثبت سریع فعالیت', `${title} (${p2Fa(entry.minutes)} دقیقه • +${p2Fa(entry.points)} امتیاز)`, 'emerald');
+            }
+            return newTree;
+        } catch (e) {
+            return null;
+        }
+    }
+
     function submitQuickLog() {
         const minInp = $('fgP2CustomMinInput');
         const minutes = Math.max(1, Math.min(720, Number(minInp ? minInp.value : uiState.selectedMin) || uiState.selectedMin));
         const noteInp = $('fgP2NoteInput');
         const dateKey = getSelectedDateKey();
+        const cat = getCategoryById(uiState.selectedCatId);
         const entry = addLogEntry({
             dateKey,
             categoryId: uiState.selectedCatId,
@@ -18406,10 +18469,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             isLive: false,
             note: noteInp ? noteInp.value : ''
         });
+        const syncedTree = syncQuickLogToHistory(entry, cat);
         if (noteInp) noteInp.value = '';
         renderQuickAll();
         if (typeof renderVaultAndWheel === 'function') renderVaultAndWheel();
-        p2Toast(`ثبت شد! +${p2Fa(entry.points)} امتیاز به خزانه اضافه شد`, 'emerald');
+        if (syncedTree) {
+            p2Toast(`${syncedTree.emoji} ثبت شد! +${p2Fa(entry.points)} امتیاز • در باغچه، تقویم و اعلان‌ها هم لحاظ شد`, 'emerald');
+        } else {
+            p2Toast(`ثبت شد! +${p2Fa(entry.points)} امتیاز به خزانه اضافه شد`, 'emerald');
+        }
     }
 
     function renderCloseoutTab() {
@@ -18477,11 +18545,29 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 list.querySelectorAll('[data-p2-del-log]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const id = btn.getAttribute('data-p2-del-log');
+                        const target = p2Data.logs.find(x => x.id === id);
                         p2Data.logs = p2Data.logs.filter(x => x.id !== id);
-                        saveP2Data();
+                        saveP2Data(false);
+                        if (typeof state !== 'undefined' && state && Array.isArray(state.history)) {
+                            const beforeLen = state.history.length;
+                            state.history = state.history.filter(h => {
+                                if (!h) return false;
+                                if (h.quickLogId && h.quickLogId === id) return false;
+                                if (target && target.liveTreeId && ('qk_' + h.id === target.liveTreeId || 'man_' + h.id === target.liveTreeId || 'live_' + h.id === target.liveTreeId)) return false;
+                                return true;
+                            });
+                            if (state.history.length !== beforeLen) {
+                                if (typeof saveData === 'function') saveData();
+                                if (typeof renderAllStatsAndLists === 'function') renderAllStatsAndLists();
+                            }
+                        }
                         renderCloseoutTab();
                         updatePointsPreview();
                         if (typeof renderVaultAndWheel === 'function') renderVaultAndWheel();
+                        if (typeof renderPersonalCalendar === 'function') {
+                            const calTab = document.getElementById('tabCalendarContent');
+                            if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+                        }
                     });
                 });
             }
@@ -19107,7 +19193,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         if (item.id && p2Data.logs.some(l => l.liveTreeId === liveTag)) return;
 
         const entry = addLogEntry({
-            dateKey: getLogicalDateKey(),
+            dateKey: (item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) ? item.date : getLogicalDateKey(),
             categoryId: catId,
             minutes,
             effort: 'normal',
@@ -19116,10 +19202,45 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             note
         });
         entry.liveTreeId = liveTag;
-        saveP2Data();
+        saveP2Data(false);
         renderQuickAll();
         renderVaultAndWheel();
+        if (typeof renderPersonalCalendar === 'function') {
+            const calTab = document.getElementById('tabCalendarContent');
+            if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+        }
         p2Toast(`⏱️ +${p2Fa(entry.points)} امتیاز (با ۱۰٪ بونوس تایمر زنده)`, 'emerald');
+    };
+
+    // Hook called from submitManualSession() for manual logs (no +10% live bonus, full parity)
+    window.fgP2RecordManualSession = function (item) {
+        if (!item) return null;
+        const minutes = Math.max(1, Number(item.duration || item.minutes || 25));
+        const catId = p2Data.categories.some(c => c.id === item.category) ? item.category : 'study';
+        const note = (item.taskTitle && item.taskTitle !== 'تمرکز آزاد')
+            ? item.taskTitle
+            : (item.studyNote || item.speciesName || 'ثبت دستی');
+        const manTag = 'man_' + String(item.id || '');
+        if (item.id && p2Data.logs.some(l => l.liveTreeId === manTag)) return null;
+
+        const entry = addLogEntry({
+            dateKey: (item.date && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) ? item.date : getLogicalDateKey(),
+            categoryId: catId,
+            minutes,
+            effort: 'normal',
+            rating: Number(item.rating) || 4,
+            isLive: false,
+            note
+        });
+        entry.liveTreeId = manTag;
+        saveP2Data(false);
+        renderQuickAll();
+        renderVaultAndWheel();
+        if (typeof renderPersonalCalendar === 'function') {
+            const calTab = document.getElementById('tabCalendarContent');
+            if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+        }
+        return entry;
     };
 
     function bindGlobalKeys() {
