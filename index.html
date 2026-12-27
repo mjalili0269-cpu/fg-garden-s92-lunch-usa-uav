@@ -18461,10 +18461,12 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 hourNum: validEnd.getHours(),
                 timestamp: validEnd.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
             };
+            let elixirAwarded = false;
             if (entry.minutes >= 90 && Number(cat.multiplier) >= 1.0) {
                 state.elixirs = (state.elixirs || 0) + 1;
-                p2Toast('🧪 پاداش پارت ۹۰ دقیقه‌ای: ۱ اکسیر حیات دریافت کردید!', 'indigo');
+                elixirAwarded = true;
             }
+            newTree._elixirAwarded = elixirAwarded;
             entry.liveTreeId = 'qk_' + newTree.id;
             saveP2Data(false);
             state.history.unshift(newTree);
@@ -18506,7 +18508,9 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         renderQuickAll();
         if (typeof renderVaultAndWheel === 'function') renderVaultAndWheel();
         if (syncedTree) {
-            p2Toast(`${syncedTree.emoji} ثبت شد! +${p2Fa(entry.points)} امتیاز • در باغچه، تقویم و اعلان‌ها هم لحاظ شد`, 'emerald');
+            const exTxt = syncedTree._elixirAwarded ? ' • 🧪 +۱ اکسیر حیات!' : '';
+            delete syncedTree._elixirAwarded;
+            p2Toast(`${syncedTree.emoji} ثبت شد! +${p2Fa(entry.points)} امتیاز${exTxt} • در باغچه، تقویم و اعلان‌ها لحاظ شد`, 'emerald');
         } else {
             p2Toast(`ثبت شد! +${p2Fa(entry.points)} امتیاز به خزانه اضافه شد`, 'emerald');
         }
@@ -18582,10 +18586,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         saveP2Data(false);
                         if (typeof state !== 'undefined' && state && Array.isArray(state.history)) {
                             const beforeLen = state.history.length;
+                            if (!state.tombstones) state.tombstones = {};
                             state.history = state.history.filter(h => {
                                 if (!h) return false;
-                                if (h.quickLogId && h.quickLogId === id) return false;
-                                if (target && target.liveTreeId && ('qk_' + h.id === target.liveTreeId || 'man_' + h.id === target.liveTreeId || 'live_' + h.id === target.liveTreeId)) return false;
+                                const isLinked = (h.quickLogId && h.quickLogId === id) ||
+                                    (target && target.liveTreeId && ('qk_' + h.id === target.liveTreeId || 'man_' + h.id === target.liveTreeId || 'live_' + h.id === target.liveTreeId));
+                                if (isLinked) {
+                                    state.tombstones[String(h.id)] = Date.now();
+                                    return false;
+                                }
                                 return true;
                             });
                             if (state.history.length !== beforeLen) {
@@ -18649,6 +18658,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     if (p2Data.categories.length <= 1) return;
                     const id = btn.getAttribute('data-p2-del-cat');
                     p2Data.categories = p2Data.categories.filter(c => c.id !== id);
+                    syncLegacyCategoriesMap();
                     saveP2Data();
                     renderManageTab();
                     renderQuickCategories();
@@ -18783,6 +18793,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 multiplier: mult,
                 dailyCapMin: cap
             });
+            syncLegacyCategoriesMap();
             saveP2Data();
             addCatForm.reset();
             $('fgP2NewCatEmoji').value = '✨';
@@ -19093,7 +19104,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     <div class="fg-p2-stat-lbl">سهم هم‌سفر (${p2Fa(prog.partnerPts)})</div>
                 </div>
             </div>
-            <div class="fg-p2-hint">${gate.hasPending ? `🎲 مجازات فعال: ${p2Esc(p2Data.activePenalty.text)}` : (prog.unlocked ? '🎉 پاداش آمادهٔ باز کردن است!' : `حالت تقسیم: ${p2Data.splitMode === 'strict5050' ? '۵۰/۵۰ مساوی' : '۴۰/۶۰ منعطف'}`)}</div>
+            <div class="fg-p2-hint">${gate.hasPending ? `🎲 مجازات فعال${p2Data.activePenalty.assignee ? ' (' + p2Esc(p2Data.activePenalty.assignee) + ')' : ''}${p2Data.activePenalty.isDemo ? ' [آزمایشی]' : ''}: ${p2Esc(p2Data.activePenalty.text)}` : (prog.unlocked ? '🎉 پاداش آمادهٔ باز کردن است!' : `حالت تقسیم: ${p2Data.splitMode === 'strict5050' ? '۵۰/۵۰ مساوی' : '۴۰/۶۰ منعطف'}`)}</div>
         </div>`;
         const vBtn = $('fgP2InlineOpenVaultBtn');
         const wBtn = $('fgP2InlineOpenWheelBtn');
