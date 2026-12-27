@@ -7496,7 +7496,18 @@
         }
 
         function getTodayStr() {
-            return getLocalDateStr(new Date());
+            const d = new Date();
+            let g = 2;
+            try {
+                if (window.fgP2 && typeof window.fgP2.getData === 'function') {
+                    const cfg = Number(window.fgP2.getData().graceHour);
+                    if (!isNaN(cfg) && cfg >= 0 && cfg <= 4) g = cfg;
+                }
+            } catch (e) { /* keep 2 AM default */ }
+            if (d.getHours() < g) {
+                d.setDate(d.getDate() - 1);
+            }
+            return getLocalDateStr(d);
         }
 
         function getOffsetDateStr(baseDateStr, offsetDays) {
@@ -10940,7 +10951,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             e.preventDefault();
             const input = document.getElementById('newTaskInput');
             const cat = document.getElementById('newTaskCategory').value;
-            const dur = parseInt(document.getElementById('newTaskDuration').value, 10);
+            const durRaw = document.getElementById('newTaskDuration').value;
+            const customDurEl = document.getElementById('newTaskCustomDurationInput');
+            const dur = durRaw === 'custom'
+                ? Math.max(1, Math.min(720, parseInt(customDurEl ? customDurEl.value : '30', 10) || 30))
+                : Math.max(1, Math.min(720, parseInt(durRaw, 10) || 30));
             const parts = parseInt(document.getElementById('newTaskTargetParts').value, 10) || 1;
             if (!input.value.trim()) return;
             state.tasks.unshift({
@@ -13286,7 +13301,9 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 const actionTitle = opts.isManual
                     ? `📝 ${ntfyName} یک فعالیت ثبت کرد!`
                     : `🌳 ${ntfyName} یک درخت کاشت!`;
-                sendDuoNtfy(actionTitle, `${treeObj.emoji} ${treeObj.taskTitle} (${treeObj.duration} دقیقه تکمیل شد)`);
+                const isPrevDay = Boolean(treeObj.date && typeof getTodayStr === 'function' && treeObj.date < getTodayStr());
+                const dayNote = isPrevDay ? ' • مربوط به روز قبل' : '';
+                sendDuoNtfy(actionTitle, `${treeObj.emoji} ${treeObj.taskTitle} (${treeObj.duration} دقیقه تکمیل شد${dayNote})`);
             }
         }
 
@@ -18155,7 +18172,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     }
 
     function getVaultProgress(rewardId) {
-        const reward = p2Data.rewards.find(r => r.id === (rewardId || p2Data.activeRewardId)) || p2Data.rewards[0];
+        const targetId = rewardId || p2Data.activeRewardId;
+        const reward = p2Data.rewards.find(r => r.id === targetId && (rewardId ? true : r.scope !== 'personal'))
+            || p2Data.rewards.find(r => r.scope !== 'personal')
+            || p2Data.rewards[0];
         if (!reward) return null;
         const cost = Math.max(10, Number(reward.cost) || 100);
         const minShareRatio = p2Data.splitMode === 'strict5050' ? 0.5 : 0.4;
@@ -20245,7 +20265,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     scope: rd.scope === 'personal' ? 'personal' : 'shared',
                     claimed: false
                 });
-                window.fgP2.save();
+                window.fgP2.save(rd.scope !== 'personal');
                 if (typeof showToast === 'function') showToast(`«${rd.title}» دوباره به فروشگاه اضافه شد!`, 'emerald');
                 renderHistory();
             });
