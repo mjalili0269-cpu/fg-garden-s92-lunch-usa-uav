@@ -5927,12 +5927,21 @@
             return DURATION_TIERS[60].species[0];
         }
 
+        function resolveDurationTier(durationMins) {
+            const m = Math.max(1, Math.min(720, parseInt(durationMins, 10) || 60));
+            if (DURATION_TIERS[m]) return DURATION_TIERS[m];
+            const keys = Object.keys(DURATION_TIERS).map(Number).sort((a, b) => a - b);
+            let chosenKey = keys[0];
+            for (const k of keys) { if (k <= m) chosenKey = k; }
+            return DURATION_TIERS[chosenKey] || DURATION_TIERS[60];
+        }
+
         function getActiveSegments(durationMins) {
-            const tier = DURATION_TIERS[durationMins] || DURATION_TIERS[60];
-            if (state.continuousMode) {
-                return [{ type: 'focus', mins: durationMins }];
+            const m = Math.max(1, Math.min(720, parseInt(durationMins, 10) || 60));
+            if (state.continuousMode || !DURATION_TIERS[m]) {
+                return [{ type: 'focus', mins: m }];
             }
-            return tier.segments;
+            return DURATION_TIERS[m].segments;
         }
 
         const CATEGORIES = {
@@ -7596,8 +7605,8 @@
                     if (parsed.preferences) {
                         const p = parsed.preferences;
                         state.selectedDate = getTodayStr();
-                        state.selectedDuration = DURATION_TIERS[p.selectedDuration] ? p.selectedDuration : 60;
-                        state.selectedSpeciesId = p.selectedSpeciesId || DURATION_TIERS[state.selectedDuration].species[0].id;
+                        state.selectedDuration = (Number(p.selectedDuration) >= 1 && Number(p.selectedDuration) <= 720) ? Math.round(Number(p.selectedDuration)) : 60;
+                        state.selectedSpeciesId = p.selectedSpeciesId || resolveDurationTier(state.selectedDuration).species[0].id;
                         state.displayMode = p.displayMode || 'standard';
                         state.continuousMode = !!p.continuousMode;
                         state.strictTabGuard = !!p.strictTabGuard;
@@ -8012,9 +8021,11 @@
 
         function selectDuration(mins) {
             if (state.isRunning) return;
-            state.selectedDuration = mins;
-            state.selectedSpeciesId = DURATION_TIERS[mins].species[0].id;
-            state.totalSeconds = mins * 60;
+            const m = Math.max(1, Math.min(720, parseInt(mins, 10) || 60));
+            const tier = resolveDurationTier(m);
+            state.selectedDuration = m;
+            state.selectedSpeciesId = tier.species[0].id;
+            state.totalSeconds = m * 60;
             state.elapsedSeconds = 0;
             saveData();
             updateConfigUI();
@@ -11002,8 +11013,12 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             if (!task) return;
             state.activeTaskId = task.id;
             document.getElementById('activeTaskTitle').textContent = task.title;
-            if (!state.isRunning && DURATION_TIERS[task.targetDuration]) selectDuration(task.targetDuration);
+            if (!state.isRunning && Number(task.targetDuration) >= 1) selectDuration(task.targetDuration);
             else saveData();
+            if (task.category && window.fgP3RefreshTimerStrip) {
+                window.fgP3SelectedTimerCatId = task.category;
+                window.fgP3RefreshTimerStrip();
+            }
             renderAllStatsAndLists();
             if (typeof switchAppView === 'function') switchAppView('focus');
         }
@@ -11042,7 +11057,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             container.innerHTML = filtered.map(task => {
                 const cat = CATEGORIES[task.category] || CATEGORIES.study;
                 const isSelected = state.activeTaskId === task.id;
-                const tier = DURATION_TIERS[task.targetDuration] || DURATION_TIERS[60];
+                const tier = resolveDurationTier(task.targetDuration);
                 const harvested = task.harvestedFruits || [];
                 const targetParts = task.targetParts || 1;
 
@@ -11550,13 +11565,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         function updateConfigUI() {
-            const tier = DURATION_TIERS[state.selectedDuration] || DURATION_TIERS[60];
+            const isCustomDur = !DURATION_TIERS[state.selectedDuration];
+            const tier = resolveDurationTier(state.selectedDuration);
             const contBtn = document.getElementById('continuousToggleBtn');
             const sheetContBtn = document.getElementById('sheetContinuousToggleBtn');
             const guardBtn = document.getElementById('strictTabGuardBtn');
             const sheetGuardBtn = document.getElementById('sheetStrictTabGuardBtn');
-            const breakdownText = state.continuousMode
-                ? `${toPersianNum(state.selectedDuration)} دقیقه تمرکز یک‌سره بدون وقفه`
+            const breakdownText = (state.continuousMode || isCustomDur)
+                ? `${toPersianNum(state.selectedDuration)} دقیقه تمرکز ${isCustomDur ? 'دلخواه (یک‌سره)' : 'یک‌سره بدون وقفه'}`
                 : tier.breakdownText;
 
             [contBtn, sheetContBtn].forEach(b => {
@@ -11583,11 +11599,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             if (bEl) bEl.textContent = breakdownText;
             if (sbEl) sbEl.textContent = breakdownText;
 
-            const durHtml = Object.keys(DURATION_TIERS).map(mins => {
+            let durHtml = Object.keys(DURATION_TIERS).map(mins => {
                 const m = parseInt(mins, 10);
                 const active = m === state.selectedDuration;
                 return `<button type="button" data-action="select-duration" data-id="${m}" class="fluent-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs ${active ? 'bg-emerald-500/25 border-emerald-400 text-white font-bold' : 'bg-slate-900/65 border-white/10 text-slate-300'}"><span class="text-sm mb-0.5">${esc(DURATION_TIERS[m].species[0].emoji)}</span><span>${toPersianNum(m)}د</span></button>`;
             }).join('');
+            if (isCustomDur) {
+                durHtml += `<button type="button" data-action="select-duration" data-id="${state.selectedDuration}" class="fluent-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-xs bg-amber-500/25 border-amber-400 text-amber-100 font-bold" title="زمان دلخواه"><span class="text-sm mb-0.5">${esc(tier.species[0].emoji)}</span><span>${toPersianNum(state.selectedDuration)}د</span></button>`;
+            }
             const spHtml = tier.species.map(sp => {
                 const active = sp.id === state.selectedSpeciesId;
                 return `<button type="button" data-action="select-species" data-id="${esc(sp.id)}" class="fluent-btn flex items-center gap-1.5 px-3 rounded-xl text-xs border ${active ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 font-bold' : 'bg-slate-800/65 border-white/10 text-slate-200'}"><span>${esc(sp.emoji)}</span><span>${esc(sp.name)}</span></button>`;
@@ -13956,7 +13975,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             if (cloud.dailyGoalMinutes) state.dailyGoalMinutes = cloud.dailyGoalMinutes;
             if (cloud.preferences) {
                 const p = cloud.preferences;
-                if (p.selectedDuration && DURATION_TIERS[p.selectedDuration]) state.selectedDuration = p.selectedDuration;
+                if (p.selectedDuration && Number(p.selectedDuration) >= 1 && Number(p.selectedDuration) <= 720) state.selectedDuration = Math.round(Number(p.selectedDuration));
                 if (p.selectedSpeciesId) state.selectedSpeciesId = p.selectedSpeciesId;
                 if (p.displayMode) state.displayMode = p.displayMode;
                 if (typeof p.continuousMode === 'boolean') state.continuousMode = p.continuousMode;
