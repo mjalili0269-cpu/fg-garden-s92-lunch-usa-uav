@@ -4705,11 +4705,6 @@
                         <span>شروع کاشت در باغچه امروز</span>
                     </button>
 
-                    <button id="manualLogBtn" type="button" onclick="openManualSessionModal()" class="fluent-btn bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs shrink-0" title="ثبت کاری که خارج از تایمر انجام داده‌اید">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                        <span class="hidden sm:inline">ثبت دستی</span>
-                    </button>
-
                     <button id="pauseBtn" onclick="triggerPauseWithGrace()" class="hidden fluent-btn flex-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold py-3 px-3 rounded-2xl items-center justify-center gap-1.5 text-xs sm:text-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-svg w-4 h-4"><rect x="14" y="3" width="5" height="18" rx="1" />
   <rect x="5" y="3" width="5" height="18" rx="1" /></svg>
@@ -5277,13 +5272,24 @@
             </div>
             <div class="space-y-3 text-xs">
                 <div>
+                    <label class="text-slate-300 block mb-1">شدت تلاش / ضریب کیفیت (روی امتیاز نهایی اثر دارد):</label>
+                    <div id="modalEffortSelector" class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-modal-effort="light" onclick="setModalEffort('light')" class="fluent-btn py-2 px-2 rounded-xl border text-[11px] font-semibold bg-slate-900 border-white/10 text-slate-300">سبک (۰.۸×)</button>
+                        <button type="button" data-modal-effort="normal" onclick="setModalEffort('normal')" class="fluent-btn py-2 px-2 rounded-xl border text-[11px] font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200">عادی (۱×)</button>
+                        <button type="button" data-modal-effort="deep" onclick="setModalEffort('deep')" class="fluent-btn py-2 px-2 rounded-xl border text-[11px] font-semibold bg-slate-900 border-white/10 text-slate-300">عمیق (۱.۲×)</button>
+                    </div>
+                </div>
+                <div>
                     <label class="text-slate-300 block mb-1">کیفیت تمرکز شما در این پارت (۱ تا ۵ ستاره):</label>
-                    <div id="starRatingSelector" class="flex items-center gap-2 text-2xl cursor-pointer">
-                        <span onclick="setModalRating(1)">⭐</span>
-                        <span onclick="setModalRating(2)">⭐</span>
-                        <span onclick="setModalRating(3)">⭐</span>
-                        <span onclick="setModalRating(4)">⭐</span>
-                        <span onclick="setModalRating(5)">⭐</span>
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div id="starRatingSelector" class="flex items-center gap-2 text-2xl cursor-pointer">
+                            <span onclick="setModalRating(1)">⭐</span>
+                            <span onclick="setModalRating(2)">⭐</span>
+                            <span onclick="setModalRating(3)">⭐</span>
+                            <span onclick="setModalRating(4)">⭐</span>
+                            <span onclick="setModalRating(5)">⭐</span>
+                        </div>
+                        <span id="modalLivePtsPreview" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold text-[11px]"></span>
                     </div>
                 </div>
                 <div>
@@ -7821,14 +7827,50 @@
             `).join('');
         }
 
+        function updateModalPointsPreview() {
+            const el = document.getElementById('modalLivePtsPreview');
+            if (!el || !window.fgP2 || typeof window.fgP2.calcWeightedPoints !== 'function') return;
+            const item = state.history.find(h => h.id === state.lastCompletedTreeId);
+            if (!item) { el.textContent = ''; return; }
+            const d = window.fgP2.getData();
+            const liveTag = 'live_' + String(item.id);
+            const existing = (d.logs || []).find(l => l.liveTreeId === liveTag);
+            const dateKey = existing ? existing.dateKey : window.fgP2.getLogicalDateKey(item.endedAt ? new Date(item.endedAt).getTime() : Date.now());
+            const otherMinToday = (d.logs || []).reduce((s, l) => (l && l.dateKey === dateKey && l.liveTreeId !== liveTag) ? s + (Number(l.minutes) || 0) : s, 0);
+            const otherCatMin = (d.logs || []).reduce((s, l) => (l && l.dateKey === dateKey && l.categoryId === item.category && l.liveTreeId !== liveTag) ? s + (Number(l.minutes) || 0) : s, 0);
+            const res = window.fgP2.calcWeightedPoints({
+                minutes: Math.max(1, Number(item.duration) || 25),
+                categoryId: item.category || 'study',
+                effort: state.modalEffort || 'normal',
+                rating: state.modalRating || 5,
+                isLive: true,
+                alreadyLoggedMinToday: otherMinToday,
+                alreadyCatMinToday: otherCatMin
+            });
+            el.textContent = `امتیاز نهایی: +${toPersianNum(res.points)}`;
+        }
+
+        function setModalEffort(effort) {
+            state.modalEffort = effort || 'normal';
+            document.querySelectorAll('#modalEffortSelector [data-modal-effort]').forEach(btn => {
+                const active = btn.getAttribute('data-modal-effort') === state.modalEffort;
+                btn.className = active
+                    ? 'fluent-btn py-2 px-2 rounded-xl border text-[11px] font-bold bg-emerald-500/20 border-emerald-400 text-emerald-200'
+                    : 'fluent-btn py-2 px-2 rounded-xl border text-[11px] font-semibold bg-slate-900 border-white/10 text-slate-300';
+            });
+            updateModalPointsPreview();
+        }
+
         function openSessionLogModal(treeItem) {
             state.lastCompletedTreeId = treeItem.id;
             state.modalRating = 5;
+            state.modalEffort = 'normal';
             document.getElementById('modalTreeEmoji').textContent = treeItem.emoji;
             document.getElementById('modalTreeSubtitle').textContent = `${treeItem.speciesName} (${toPersianNum(treeItem.duration)} دقیقه) • ${treeItem.taskTitle}`;
             document.getElementById('modalQuantityInput').value = '';
             document.getElementById('modalNoteInput').value = '';
             document.getElementById('modalSpacedRepCheckbox').checked = false;
+            setModalEffort('normal');
             setModalRating(5);
             document.getElementById('sessionLogModal').classList.remove('hidden');
         }
@@ -7838,6 +7880,7 @@
             document.querySelectorAll('#starRatingSelector span').forEach((s, idx) => {
                 s.style.opacity = idx < stars ? '1' : '0.25';
             });
+            updateModalPointsPreview();
         }
 
         function saveSessionLogDetails() {
@@ -7871,7 +7914,11 @@
 
                 saveData();
                 renderAllStatsAndLists();
-                if (window.fgP2RecordLiveSession) window.fgP2RecordLiveSession(item);
+                if (window.fgP2UpdateLiveSessionScore) {
+                    window.fgP2UpdateLiveSessionScore(item.id, state.modalEffort || 'normal', state.modalRating || 5, item.quantityLog || item.studyNote);
+                } else if (window.fgP2RecordLiveSession) {
+                    window.fgP2RecordLiveSession(item);
+                }
                 openGardenPopover(item.id, 400, 190);
             }
             closeSessionLogModal();
@@ -17534,10 +17581,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
                 <div class="fg-p2-card">
                     <div class="fg-p2-label">
-                        <span>۱. دسته‌بندی</span>
+                        <span>۱. دسته‌بندی و نام دقیق فعالیت</span>
                         <span id="fgP2SelectedCatHint" class="fg-p2-hint">ضریب امتیاز هر دسته کنار آن است</span>
                     </div>
                     <div id="fgP2CategoryChips" class="fg-p2-chip-grid"></div>
+                    <div style="margin-top:0.35rem;">
+                        <label for="fgP2TitleInput" class="fg-p2-hint">نام دقیق کار / فعالیت</label>
+                        <input id="fgP2TitleInput" type="text" class="fg-p2-input" placeholder="مثلاً: مطالعه فصل ۳ فیزیک، حل ۲۰ تست ریاضی…" autocomplete="off">
+                    </div>
                 </div>
 
                 <div class="fg-p2-card">
@@ -18321,8 +18372,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 uiState.selectedEffort = pr.effort || 'normal';
                 const inp = $('fgP2CustomMinInput');
                 if (inp) inp.value = String(pr.minutes);
-                const note = $('fgP2NoteInput');
-                if (note && !note.value.trim()) note.value = pr.label;
+                const titleInp = $('fgP2TitleInput');
+                if (titleInp) titleInp.value = pr.label;
                 renderQuickAll();
                 p2Toast(`پارت «${pr.label}» آماده شد`, 'emerald');
             });
@@ -18457,7 +18508,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             const endDt = isToday ? nowDt : new Date(entry.dateKey + 'T12:00:00');
             const validEnd = isNaN(endDt.getTime()) ? nowDt : endDt;
             const startDt = new Date(validEnd.getTime() - entry.minutes * 60000);
-            const title = entry.note || cat.label || 'ثبت سریع';
+            const title = entry.title || entry.note || cat.label || 'ثبت سریع';
+            const extraNote = (entry.title && entry.note && entry.note !== entry.title) ? entry.note : (entry.title ? '' : (entry.note ? '' : 'ثبت سریع'));
             const newTree = {
                 id: 'h_qk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
                 date: entry.dateKey,
@@ -18470,7 +18522,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 status: 'alive',
                 rating: entry.rating || 3,
                 quantityLog: '',
-                studyNote: entry.note ? '' : 'ثبت سریع',
+                studyNote: extraNote,
                 isManual: true,
                 isQuickLog: true,
                 quickLogId: entry.id,
@@ -18510,7 +18562,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     function submitQuickLog() {
         const minInp = $('fgP2CustomMinInput');
         const minutes = Math.max(1, Math.min(720, Number(minInp ? minInp.value : uiState.selectedMin) || uiState.selectedMin));
+        const titleInp = $('fgP2TitleInput');
         const noteInp = $('fgP2NoteInput');
+        const rawTitle = titleInp ? titleInp.value.trim() : '';
+        const rawNote = noteInp ? noteInp.value.trim() : '';
         const dateKey = getSelectedDateKey();
         const cat = getCategoryById(uiState.selectedCatId);
         const entry = addLogEntry({
@@ -18520,9 +18575,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             effort: uiState.selectedEffort,
             rating: uiState.selectedRating,
             isLive: false,
-            note: noteInp ? noteInp.value : ''
+            note: rawTitle || rawNote
         });
+        if (rawTitle) {
+            entry.title = rawTitle;
+            entry.note = rawNote || rawTitle;
+            saveP2Data(false);
+        }
         const syncedTree = syncQuickLogToHistory(entry, cat);
+        if (titleInp) titleInp.value = '';
         if (noteInp) noteInp.value = '';
         renderQuickAll();
         if (typeof renderVaultAndWheel === 'function') renderVaultAndWheel();
@@ -19298,6 +19359,44 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
             }
         }
+    };
+
+    // Recalculate a live-timer log entry when the user selects effort/rating in sessionLogModal
+    window.fgP2UpdateLiveSessionScore = function (treeId, effort, rating, extraNote) {
+        if (!treeId) return null;
+        const liveTag = 'live_' + String(treeId);
+        const entry = p2Data.logs.find(l => l && l.liveTreeId === liveTag);
+        if (!entry) {
+            const treeItem = (typeof state !== 'undefined' && state && Array.isArray(state.history))
+                ? state.history.find(h => h.id === treeId)
+                : null;
+            if (treeItem) window.fgP2RecordLiveSession(treeItem);
+            return null;
+        }
+        const otherMinToday = p2Data.logs.reduce((s, l) => (l && l.dateKey === entry.dateKey && l.id !== entry.id) ? s + (Number(l.minutes) || 0) : s, 0);
+        const otherCatMin = p2Data.logs.reduce((s, l) => (l && l.dateKey === entry.dateKey && l.categoryId === entry.categoryId && l.id !== entry.id) ? s + (Number(l.minutes) || 0) : s, 0);
+        entry.effort = effort || 'normal';
+        entry.rating = Math.min(5, Math.max(1, Number(rating) || 5));
+        if (extraNote && (!entry.note || entry.note === 'جلسهٔ زنده')) entry.note = String(extraNote).trim();
+        const calc = calcWeightedPoints({
+            minutes: entry.minutes,
+            categoryId: entry.categoryId,
+            effort: entry.effort,
+            rating: entry.rating,
+            isLive: true,
+            alreadyLoggedMinToday: otherMinToday,
+            alreadyCatMinToday: otherCatMin
+        });
+        entry.points = calc.points;
+        saveP2Data(false);
+        renderQuickAll();
+        renderVaultAndWheel();
+        if (typeof renderPersonalCalendar === 'function') {
+            const calTab = document.getElementById('tabCalendarContent');
+            if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+        }
+        p2Toast(`✨ امتیاز نهایی این پارت: +${p2Fa(entry.points)} (با ضریب تلاش و ۱۰٪ بونوس زنده)`, 'emerald');
+        return entry;
     };
 
     // Hook called from completeSessionSuccess()/saveSessionLogDetails() for live-timer sessions (+10% bonus)
