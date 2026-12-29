@@ -4553,24 +4553,28 @@
 
                 <!-- Interactive Botanical Tree + Hero Timer 2-Column Stage -->
                 <div id="focusStageGrid" class="my-2">
-                <div id="focusTreeCanvasBox" class="fg-mobile-stage-hidden relative w-full flex flex-col items-center justify-center bg-gradient-to-b from-slate-900/50 via-slate-900/75 to-emerald-950/30 rounded-3xl border border-white/10 overflow-hidden shadow-inner">
-                    <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5 bg-slate-950/75 border border-white/10 px-2.5 py-1 rounded-full text-[11px] sm:text-xs">
-                        <span id="stageEmoji">🌱</span>
-                        <span id="stageNameText" class="text-slate-200 font-medium">آماده کاشت بذر</span>
-                    </div>
+                <div id="focusTreeCanvasBox" class="fg-mobile-stage-hidden relative w-full flex flex-col items-center justify-start pt-2.5 pb-2 bg-gradient-to-b from-slate-900/50 via-slate-900/75 to-emerald-950/30 rounded-3xl border border-white/10 overflow-hidden shadow-inner">
+                    <!-- Non-overlapping responsive top bar -->
+                    <div class="w-full px-3 z-10 flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 bg-slate-950/80 border border-white/10 px-2.5 py-1 rounded-full text-[11px] sm:text-xs whitespace-nowrap max-w-full min-w-0">
+                            <span id="stageEmoji" class="shrink-0">🌱</span>
+                            <span id="stageNameText" class="text-slate-200 font-medium truncate">آماده کاشت بذر</span>
+                        </div>
 
-                    <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-                        <button onclick="toggleDistractionPad()" class="bg-slate-950/80 hover:bg-slate-900 border border-amber-500/35 px-2.5 py-1 rounded-full text-[11px] text-amber-300 flex items-center gap-1 transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-3.5 h-3.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>تله حواس‌پرتی</span>
-                            <span id="distractionCountBadge" class="bg-amber-500/20 px-1.5 rounded-full text-[10px]">۰</span>
-                        </button>
-                        <div class="bg-slate-950/75 border border-white/10 px-2.5 py-1 rounded-full text-xs text-amber-300 font-medium hidden sm:flex items-center">
-                            <span id="selectedFruitBadge">🍑 درخت هلو</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleDistractionPad()" class="bg-slate-950/85 hover:bg-slate-900 border border-amber-500/35 px-2.5 py-1 rounded-full text-[11px] text-amber-300 flex items-center gap-1 whitespace-nowrap shrink-0 transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" class="w-3.5 h-3.5 shrink-0"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                <span>تله حواس‌پرتی</span>
+                                <span id="distractionCountBadge" class="bg-amber-500/20 px-1.5 rounded-full text-[10px] shrink-0">۰</span>
+                            </button>
+                            <div class="bg-slate-950/75 border border-white/10 px-2.5 py-1 rounded-full text-xs text-amber-300 font-medium hidden sm:flex items-center whitespace-nowrap">
+                                <span id="selectedFruitBadge">🍑 درخت هلو</span>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Distraction Pad Drawer -->
-                    <div id="distractionPadDrawer" class="hidden absolute top-12 left-2.5 right-2.5 bg-slate-950/95 backdrop-blur-md border border-amber-500/40 rounded-2xl p-3 z-20 shadow-2xl">
+                    <div id="distractionPadDrawer" class="hidden absolute top-14 left-2.5 right-2.5 bg-slate-950/95 backdrop-blur-md border border-amber-500/40 rounded-2xl p-3 z-20 shadow-2xl">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold text-amber-300">📝 تله حواس‌پرتی (ذهنت رو خالی کن!)</span>
                             <button onclick="toggleDistractionPad()" class="text-slate-400 hover:text-white text-xs px-1">بستن ✕</button>
@@ -4582,16 +4586,16 @@
                         <div id="distractionList" class="max-h-28 overflow-y-auto space-y-1 text-xs"></div>
                     </div>
 
-                    <!-- Stage Preview Scrub Bar -->
-                    <div id="previewStageStrip" class="hidden">
-                        <span class="hidden sm:inline">مراحل رشد:</span>
-                        <div class="flex items-center gap-0.5 sm:gap-1 w-full sm:w-auto justify-around">
-                            <button onclick="previewTreeStage(0)" class="hover:text-white px-1 py-0.5 rounded">🌰 بذر</button>
-                            <button onclick="previewTreeStage(0.15)" class="hover:text-white px-1 py-0.5 rounded">🌱 جوانه</button>
-                            <button onclick="previewTreeStage(0.35)" class="hover:text-white px-1 py-0.5 rounded">🌿 نهال</button>
-                            <button onclick="previewTreeStage(0.60)" class="hover:text-white px-1 py-0.5 rounded">🌳 درخت</button>
-                            <button onclick="previewTreeStage(0.85)" class="hover:text-white px-1 py-0.5 rounded">🌸 شکوفه</button>
-                            <button onclick="previewTreeStage(1)" class="text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded font-bold">🍎 ثمر کامل</button>
+                    <!-- Stage Preview Scrub Bar (in normal flow below header, zero overlap) -->
+                    <div id="previewStageStrip" class="hidden w-full px-2 mt-2 z-10 text-[10px] sm:text-xs text-slate-300">
+                        <div class="flex items-center gap-1 flex-wrap justify-center bg-slate-950/55 border border-white/10 rounded-2xl px-1.5 py-1">
+                            <span class="hidden sm:inline text-slate-400 ml-1">مراحل رشد:</span>
+                            <button type="button" onclick="previewTreeStage(0)" class="hover:text-white px-1.5 py-0.5 rounded whitespace-nowrap">🌰 بذر</button>
+                            <button type="button" onclick="previewTreeStage(0.15)" class="hover:text-white px-1.5 py-0.5 rounded whitespace-nowrap">🌱 جوانه</button>
+                            <button type="button" onclick="previewTreeStage(0.35)" class="hover:text-white px-1.5 py-0.5 rounded whitespace-nowrap">🌿 نهال</button>
+                            <button type="button" onclick="previewTreeStage(0.60)" class="hover:text-white px-1.5 py-0.5 rounded whitespace-nowrap">🌳 درخت</button>
+                            <button type="button" onclick="previewTreeStage(0.85)" class="hover:text-white px-1.5 py-0.5 rounded whitespace-nowrap">🌸 شکوفه</button>
+                            <button type="button" onclick="previewTreeStage(1)" class="text-emerald-300 bg-emerald-500/20 px-1.5 py-0.5 rounded font-bold whitespace-nowrap">🍎 ثمر</button>
                         </div>
                     </div>
 
