@@ -12620,6 +12620,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         function duoSyncPresenceNow() {
             if (!duoState.connected || !duoState.config.role) return;
             duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload());
+            if (typeof window.fgP2PushSyncNow === 'function') window.fgP2PushSyncNow(false);
         }
 
         function updateDuoServerStatusUI(ok, label) {
@@ -12670,6 +12671,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             updateDuoBannerVisibility(true);
 
             duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload());
+            if (typeof window.fgP2PushSyncNow === 'function') window.fgP2PushSyncNow(false);
             if ((duoState.config.ntfyPartnerAlias || '').trim()) {
                 duoPut(`ntfy_alias_for/${getPartnerRole()}`, duoState.config.ntfyPartnerAlias.trim());
             }
@@ -12714,6 +12716,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             duoState.heartbeatTimer = setInterval(() => {
                 duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload());
+                if (typeof window.fgP2PushSyncNow === 'function') window.fgP2PushSyncNow(false);
             }, 25000);
 
             if (!duoState.liveTimerInterval) {
@@ -12747,6 +12750,9 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             const last = parts[parts.length - 1];
             if (data === null) delete target[last];
             else target[last] = data;
+            if (parts[0] === 'p2' && typeof window.fgP2ApplyPartnerRoomSync === 'function') {
+                window.fgP2ApplyPartnerRoomSync(duoState.roomData);
+            }
             onDuoDataUpdated();
         }
 
@@ -18907,6 +18913,9 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     function openVaultModal(tab) {
         const modal = $('fgP2VaultModal');
         if (!modal) return;
+        if (typeof duoState !== 'undefined' && duoState && duoState.roomData && duoState.roomData.p2) {
+            window.fgP2ApplyPartnerRoomSync(duoState.roomData);
+        }
         modal.classList.add('open');
         switchVaultTab(tab || 'vault');
         renderVaultAndWheel();
@@ -19830,7 +19839,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             const users = roomData.p2.users || {};
             const myRole = duoState.config && duoState.config.role;
-            const otherRole = myRole ? Object.keys(users).find(k => k !== myRole) : null;
+            const otherRole = myRole === 'p1'
+                ? (users.p2 ? 'p2' : Object.keys(users).find(k => k !== myRole))
+                : (myRole === 'p2'
+                    ? (users.p1 ? 'p1' : Object.keys(users).find(k => k !== myRole))
+                    : (myRole ? Object.keys(users).find(k => k !== myRole) : null));
             if (otherRole && users[otherRole]) {
                 const remoteUser = users[otherRole];
                 if (typeof remoteUser.sharedPoints === 'number' && isFinite(remoteUser.sharedPoints)) {
@@ -19889,8 +19902,16 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             });
         }
 
-        // Expose sync helper
+        // Expose sync helper & immediately hydrate/push if Duo room is already connected
         window.fgP2PushSyncNow = pushP2SyncNow;
+        if (typeof duoState !== 'undefined' && duoState) {
+            if (duoState.roomData && duoState.roomData.p2) {
+                window.fgP2ApplyPartnerRoomSync(duoState.roomData);
+            }
+            if (duoState.connected) {
+                pushP2SyncNow(false);
+            }
+        }
         syncVaultScopeUI();
         updateRewardDifficultyGuide();
     }
