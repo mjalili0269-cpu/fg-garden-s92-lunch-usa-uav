@@ -17,6 +17,9 @@
     <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <link href="https://cdn.jsdelivr.net/npm/@fontsource/lalezar@5/index.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.3.0/latin-600.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.3.0/latin-700.css" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5.3.0/latin-900.css" rel="stylesheet" type="text/css" />
         <style>
         /* =========================================================
          * DESIGN SYSTEM TOKENS (Spacing: 4/8/12/16/24, Type >= 12px)
@@ -20916,35 +20919,62 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         --sb-muted: #98a2b3;
         --sb-surface: rgba(255, 255, 255, 0.05);
         --sb-border: rgba(255, 255, 255, 0.11);
+        --t7-bg: #000000;
+        --t7-num: #c9c2b8;
+        --t7-tick: rgba(201, 194, 184, 0.36);
+        --t7-hand: #ffffff;
+        --t7-sec: #b5afa6;
+        --t7-widget: #dcd7cf;
+        --t7-hand-shadow: none;
+        --t7-dot-inactive: rgba(255, 255, 255, 0.30);
+        --t7-dot-active: var(--sb-accent);
+        transition: background-color 0.65s cubic-bezier(0.25, 1, 0.5, 1);
     }
     #fgStandbyOverlay.open { display: flex; animation: fgSbEnter 0.62s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
-    #fgStandbyOverlay[data-sb-theme="amber"]  { --sb-accent: #f4c95d; --sb-glow: rgba(244, 201, 93, 0.24); }
-    #fgStandbyOverlay[data-sb-theme="sky"]    { --sb-accent: #5eead4; --sb-glow: rgba(94, 234, 212, 0.22); }
-    #fgStandbyOverlay[data-sb-theme="violet"] { --sb-accent: #c4b5fd; --sb-glow: rgba(196, 181, 253, 0.24); }
-    #fgStandbyOverlay[data-sb-theme="rose"]   { --sb-accent: #fda4af; --sb-glow: rgba(253, 164, 175, 0.22); }
-    #fgStandbyOverlay[data-sb-theme="night"]  {
+    #fgStandbyOverlay[data-sb-theme="black"]   { --sb-accent: #74d680; --sb-glow: rgba(116, 214, 128, 0.20); --t7-bg: #000000; --t7-num: #c9c2b8; --t7-tick: rgba(201, 194, 184, 0.36); --t7-hand: #ffffff; --t7-sec: #b5afa6; --t7-widget: #dcd7cf; --t7-hand-shadow: none; --t7-dot-inactive: rgba(255,255,255,0.30); --t7-dot-active: #c9c2b8; }
+    #fgStandbyOverlay[data-sb-theme="emerald"] { --t7-bg: #dbe9d8; --t7-num: #3e6e48; --t7-tick: rgba(62, 110, 72, 0.34); --t7-hand: #ffffff; --t7-sec: #2c5235; --t7-widget: #345d3c; --t7-hand-shadow: 0 2px 6px rgba(25,52,30,0.22); --t7-dot-inactive: rgba(44,82,53,0.28); --t7-dot-active: #3e6e48; }
+    #fgStandbyOverlay[data-sb-theme="amber"]   { --sb-accent: #f4c95d; --sb-glow: rgba(244, 201, 93, 0.24); --t7-bg: #f4e4c7; --t7-num: #9b6c2b; --t7-tick: rgba(155, 108, 43, 0.34); --t7-hand: #ffffff; --t7-sec: #6e4816; --t7-widget: #825820; --t7-hand-shadow: 0 2px 6px rgba(80,50,10,0.20); --t7-dot-inactive: rgba(110,72,22,0.26); --t7-dot-active: #9b6c2b; }
+    #fgStandbyOverlay[data-sb-theme="sky"]     { --sb-accent: #5eead4; --sb-glow: rgba(94, 234, 212, 0.22); --t7-bg: #d6eaed; --t7-num: #2e6d78; --t7-tick: rgba(46, 109, 120, 0.34); --t7-hand: #ffffff; --t7-sec: #1f4d55; --t7-widget: #275e67; --t7-hand-shadow: 0 2px 6px rgba(20,55,62,0.20); --t7-dot-inactive: rgba(31,77,85,0.26); --t7-dot-active: #2e6d78; }
+    #fgStandbyOverlay[data-sb-theme="violet"]  { --sb-accent: #c4b5fd; --sb-glow: rgba(196, 181, 253, 0.24); --t7-bg: #e5ddf1; --t7-num: #695296; --t7-tick: rgba(105, 82, 150, 0.34); --t7-hand: #ffffff; --t7-sec: #4b3970; --t7-widget: #5c4686; --t7-hand-shadow: 0 2px 6px rgba(55,35,90,0.20); --t7-dot-inactive: rgba(75,57,112,0.26); --t7-dot-active: #695296; }
+    #fgStandbyOverlay[data-sb-theme="rose"]    { --sb-accent: #fda4af; --sb-glow: rgba(253, 164, 175, 0.22); --t7-bg: #f6c9ae; --t7-num: #c75b39; --t7-tick: rgba(199, 91, 57, 0.34); --t7-hand: #ffffff; --t7-sec: #7d3420; --t7-widget: #b34f30; --t7-hand-shadow: 0 2px 6px rgba(100,40,20,0.20); --t7-dot-inactive: rgba(125,52,32,0.28); --t7-dot-active: #c75b39; }
+    #fgStandbyOverlay[data-sb-theme="night"]   {
         --sb-accent: #ff453a; --sb-glow: rgba(255, 69, 58, 0.16);
         --sb-muted: rgba(255, 105, 97, 0.72); --sb-surface: rgba(255, 69, 58, 0.09);
         --sb-border: rgba(255, 69, 58, 0.24); color: #ff6961;
+        --t7-bg: #120404; --t7-num: #cc3a30; --t7-tick: rgba(204, 58, 48, 0.34);
+        --t7-hand: #ff453a; --t7-sec: #ff6961; --t7-widget: #d9483e;
+        --t7-hand-shadow: none; --t7-dot-inactive: rgba(255,105,97,0.32); --t7-dot-active: #ff453a;
     }
+    #fgStandbyOverlay[data-sb-t7-on="1"] { background-color: var(--t7-bg); }
+    #fgStandbyOverlay[data-sb-t7-on="1"] .fg-sb-pdot { background: var(--t7-dot-inactive); }
+    #fgStandbyOverlay[data-sb-t7-on="1"] .fg-sb-pdot.active { background: var(--t7-dot-active); }
+    .fg-sb-t7-num { fill: var(--t7-num); transition: fill 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+    .fg-sb-t7-tick { stroke: var(--t7-tick); transition: stroke 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+    .fg-sb-t7-hand { fill: var(--t7-hand); stroke: var(--t7-hand); transition: fill 0.6s cubic-bezier(0.25, 1, 0.5, 1), stroke 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+    .fg-sb-t7-sec { stroke: var(--t7-sec); fill: var(--t7-sec); transition: stroke 0.6s cubic-bezier(0.25, 1, 0.5, 1), fill 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
+    .fg-sb-t7-pivot-hole { fill: var(--t7-bg); transition: fill 0.65s cubic-bezier(0.25, 1, 0.5, 1); }
+    .fg-sb-t7-widget { color: var(--t7-widget); fill: var(--t7-widget); transition: color 0.6s cubic-bezier(0.25, 1, 0.5, 1), fill 0.6s cubic-bezier(0.25, 1, 0.5, 1); }
     #fgStandbyOverlay.is-flow { --sb-accent: #fbbf24; --sb-glow: rgba(251, 191, 36, 0.28); }
     #fgStandbyOverlay[data-sb-theme="night"] .fg-sb-tree-svg { filter: sepia(1) hue-rotate(-52deg) saturate(2.5) brightness(0.62); }
     .fg-sb-fa { font-family: Vazirmatn, system-ui, sans-serif; direction: rtl; }
-    .fg-sb-stage { position: relative; width: 100%; height: 100%; max-width: 980px; transition: transform 2s ease; }
+    .fg-sb-stage { position: relative; width: 100%; height: 100%; max-width: 980px; container-type: size; transition: transform 2s ease; }
     .fg-sb-view {
-        position: absolute; inset: 0; display: grid; align-items: center;
+        position: absolute; inset: 0; z-index: 0; display: grid; align-items: center;
         opacity: 0; pointer-events: none; transform: translateX(30px) scale(0.95); filter: blur(4px);
         transition: transform 0.48s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.42s cubic-bezier(0.25, 1, 0.5, 1), filter 0.42s cubic-bezier(0.25, 1, 0.5, 1);
         will-change: transform, opacity;
     }
     .fg-sb-view.is-left  { transform: translateX(-30px) scale(0.95); }
     .fg-sb-view.is-right { transform: translateX(30px) scale(0.95); }
-    .fg-sb-view.active   { opacity: 1; pointer-events: auto; transform: translateX(0px) scale(1); filter: blur(0px); }
+    .fg-sb-view.active   { opacity: 1; z-index: 2; pointer-events: auto; transform: translateX(0px) scale(1); filter: blur(0px); }
     .fg-sb-time {
-        font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', system-ui, sans-serif;
-        font-size: clamp(3.6rem, 24vh, 7.6rem); line-height: 0.92; font-weight: 700;
+        font-family: -apple-system, 'SF Pro Rounded', 'Nunito', 'SF Pro Display', system-ui, sans-serif;
+        font-size: min(clamp(3.2rem, 26cqh, 7.6rem), 13cqw); line-height: 0.92; font-weight: 700;
         letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
         color: var(--sb-accent); text-shadow: 0 0 34px var(--sb-glow);
+    }
+    #fgStandbyOverlay.is-flow #fgSbElapM, #fgStandbyOverlay.is-flow #fgSbElapS {
+        font-size: min(clamp(4rem, 52cqh, 13rem), 19cqw) !important;
     }
     .fg-sb-condensed {
         font-family: 'SF Pro Display', 'Arial Narrow', 'Roboto Condensed', -apple-system, system-ui, sans-serif;
@@ -20952,7 +20982,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         font-variant-numeric: tabular-nums; color: var(--sb-accent);
     }
     .fg-sb-bubbly {
-        font-family: 'SF Pro Rounded', 'Arial Rounded MT Bold', -apple-system, system-ui, sans-serif;
+        font-family: 'SF Pro Rounded', 'Nunito', 'Arial Rounded MT Bold', -apple-system, system-ui, sans-serif;
         font-weight: 900; line-height: 0.82; letter-spacing: -0.06em; font-variant-numeric: tabular-nums;
     }
     .fg-sb-colon-dot { animation: fgSbColon 1.6s ease-in-out infinite; }
@@ -20981,7 +21011,109 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         .fg-sb-canopy-sway, .fg-sb-mote, .fg-sb-colon-dot { animation: none; }
         #fgStandbyOverlay.open { animation: none; }
         .fg-sb-view { transition: opacity 0.2s ease; }
+        .fg-sb-stack-card { transition: opacity 0.2s ease; }
     }
+    /* iOS StandBy vertical Smart Stack (strictly inside Tab 2 & Tab 3) */
+    .fg-sb-stack {
+        position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0;
+        overflow: hidden; touch-action: none;
+    }
+    .fg-sb-stack-card {
+        position: absolute; inset: 0; z-index: 1;
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; pointer-events: none;
+        transform: translateY(28px) scale(0.92); filter: blur(3px);
+        transition: transform 0.44s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.36s cubic-bezier(0.25, 1, 0.5, 1), filter 0.36s cubic-bezier(0.25, 1, 0.5, 1);
+        will-change: transform, opacity;
+    }
+    .fg-sb-stack-card.is-above  { transform: translateY(-28px) scale(0.92); }
+    .fg-sb-stack-card.is-below  { transform: translateY(28px) scale(0.92); }
+    .fg-sb-stack-card.is-active { opacity: 1; pointer-events: none; transform: translateY(0) scale(1); filter: blur(0); }
+    .fg-sb-view.active .fg-sb-stack-card.is-active { pointer-events: auto; }
+    .fg-sb-stack-dots {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        display: flex; flex-direction: column; gap: 5px; z-index: 20;
+        opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+    }
+    .fg-sb-stack.is-left-edge .fg-sb-stack-dots { left: 2px; }
+    .fg-sb-stack.is-right-edge .fg-sb-stack-dots { right: 2px; }
+    .fg-sb-stack.is-stack-peeking .fg-sb-stack-dots { opacity: 0.78; }
+    .fg-sb-stack-dot { width: 3.5px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.42); transition: all 0.24s ease; }
+    .fg-sb-stack-dot.active { height: 14px; background: var(--sb-accent); }
+    .fg-sb-mcal {
+        position: relative; width: 94%; max-width: 310px; height: 92%; max-height: 310px;
+        padding: 6px 10px; overflow: hidden;
+        background: #000000;
+        display: flex; flex-direction: column; justify-content: center;
+        font-family: Vazirmatn, system-ui, sans-serif; direction: rtl;
+        box-sizing: border-box;
+    }
+    .fg-sb-mcal-bg {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        padding-bottom: 4%;
+        font-family: -apple-system, 'SF Pro Rounded', Vazirmatn, system-ui, sans-serif;
+        font-weight: 700; font-size: min(clamp(6.8rem, 54cqh, 12.6rem), 32cqw); line-height: 0.9;
+        color: rgba(196, 62, 66, 0.50); pointer-events: none; z-index: 0; letter-spacing: -0.04em;
+    }
+    .fg-sb-mcal-grid {
+        position: relative; z-index: 1; display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-rows: auto;
+        gap: 2px 0; text-align: center; align-items: center; justify-items: center;
+        width: 100%; height: 100%; box-sizing: border-box;
+    }
+    .fg-sb-mcal-wk {
+        font-size: clamp(0.62rem, 2.6cqh, 0.80rem); font-weight: 800; color: #0a84ff; line-height: 1;
+    }
+    .fg-sb-mcal-d {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: min(100%, clamp(21px, 8cqh, 32px)); aspect-ratio: 1 / 1; border-radius: 999px;
+        font-size: clamp(0.68rem, 2.9cqh, 0.94rem); font-weight: 700; color: #0a84ff; line-height: 1;
+    }
+    .fg-sb-mcal-d.is-other { color: rgba(10, 132, 255, 0.28); font-weight: 600; }
+    .fg-sb-mcal-d.is-today { background: #0a84ff; color: #000000; font-weight: 800; }
+    .fg-sb-pride-canvas { display: block; width: min(clamp(170px, 82cqh, 340px), 44cqw); height: auto; aspect-ratio: 1 / 1; }
+    /* Motion Butterfly Watch Face */
+    @keyframes fgSbBfBreathe {
+        0%, 100% { transform: scale(0.97, 0.99); filter: brightness(0.94); }
+        50%      { transform: scale(1.03, 1.01) scaleX(0.93); filter: brightness(1.06); }
+    }
+    .fg-sb-bf-wrap {
+        position: relative; width: min(clamp(175px, 84cqh, 355px), 44cqw); aspect-ratio: 1 / 1;
+        display: flex; align-items: center; justify-content: center; background: #000000; overflow: hidden;
+    }
+    .fg-sb-bf-img {
+        width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen;
+        animation: fgSbBfBreathe 4.6s ease-in-out infinite;
+    }
+    .fg-sb-bf-clock {
+        position: absolute; top: 8%; right: 6%; text-align: right; color: #f5f5f7;
+        font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+        pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+    }
+    /* Classic Mouse Watch Face (real separated body + rotating arms) */
+    .fg-sb-mouse-wrap {
+        position: relative; width: min(clamp(175px, 84cqh, 355px), 44cqw); aspect-ratio: 1 / 1;
+        background: radial-gradient(circle at 50% 48%, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.09) 40%, rgba(0,0,0,0) 72%);
+        overflow: hidden;
+    }
+    .fg-sb-mouse-nums {
+        position: absolute; inset: 0; pointer-events: none;
+        font-family: -apple-system, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+        font-weight: 500; font-size: min(clamp(13px, 5.4cqh, 21px), 2.8cqw); color: rgba(245, 245, 247, 0.92);
+    }
+    .fg-sb-mouse-nums span { position: absolute; transform: translate(-50%, -50%); line-height: 1; }
+    .fg-sb-mouse-body {
+        position: absolute; left: 50%; top: 53%; height: 66%; width: auto;
+        transform: translate(-50%, -50%); z-index: 2; pointer-events: none;
+        filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45));
+    }
+    .fg-sb-mouse-arm {
+        position: absolute; left: 50%; top: 49.5%; transform-origin: 45% 94.8%;
+        pointer-events: none; z-index: 1; will-change: transform;
+    }
+    .fg-sb-mouse-arm.is-hr { height: 39%; width: auto; z-index: 1; }
+    .fg-sb-mouse-arm.is-min { height: 46%; width: auto; z-index: 1; }
 </style>
 
 <div id="fgStandbyOverlay" data-sb-theme="emerald" role="dialog" aria-modal="true" aria-label="Focus StandBy">
@@ -20992,15 +21124,16 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         <button type="button" class="fg-sb-pdot" data-sb-view="3" aria-label="Apple Watch activity rings"></button>
         <button type="button" class="fg-sb-pdot" data-sb-view="4" aria-label="Elapsed condensed timer"></button>
         <button type="button" class="fg-sb-pdot" data-sb-view="5" aria-label="Full screen bubbly clock"></button>
-        <button type="button" class="fg-sb-pdot" data-sb-view="6" aria-label="Solar horizon desk clock"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="6" aria-label="Apple wide analog clock"></button>
         <button type="button" class="fg-sb-pdot" data-sb-view="7" aria-label="World clock map Yazd"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="8" aria-label="Unity Lights watch face"></button>
     </div>
 
     <div id="fgStandbyStage" class="fg-sb-stage">
         <!-- Tab 1: Digital Countdown + Synced Volumetric Tree -->
-        <div class="fg-sb-view active" data-sb-idx="0" dir="rtl" style="grid-template-columns:1.22fr 0.88fr;gap:clamp(16px,3.5vw,40px);">
-            <div style="display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.8vh,14px);min-width:0;">
-                <div class="fg-sb-fa" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(0.75rem,2.2vh,0.92rem);color:var(--sb-muted);font-weight:600;">
+        <div class="fg-sb-view active" data-sb-idx="0" dir="rtl" style="grid-template-columns:1.22fr 0.88fr;gap:clamp(14px,3.5cqw,40px);">
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,2cqh,14px);min-width:0;">
+                <div class="fg-sb-fa" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(0.74rem,2.4cqh,0.92rem);color:var(--sb-muted);font-weight:600;">
                     <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--sb-surface);border:1px solid var(--sb-border);color:var(--sb-accent);font-weight:700;">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22v-7l-2-2"/><path d="M17 8v.8A6 6 0 0 1 13.8 20H10A6.5 6.5 0 0 1 7 8a5 5 0 0 1 10 0Z"/></svg>
                         <span id="fgSbStatusText">در حال تمرکز</span>
@@ -21008,80 +21141,215 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     <span id="fgSbWallClock" dir="ltr" style="font-variant-numeric:tabular-nums;">--:--</span>
                 </div>
                 <div id="fgSbMainTime" class="fg-sb-time" style="direction:ltr;text-align:right;">25:00</div>
-                <div id="fgSbTaskTitle" class="fg-sb-fa" style="font-size:clamp(0.9rem,2.9vh,1.2rem);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">تمرکز آزاد</div>
+                <div id="fgSbTaskTitle" class="fg-sb-fa" style="font-size:clamp(0.88rem,3.1cqh,1.2rem);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">تمرکز آزاد</div>
                 <div style="width:100%;height:7px;border-radius:999px;background:rgba(255,255,255,0.10);overflow:hidden;">
                     <div id="fgSbProgressFill" style="height:100%;width:0%;border-radius:999px;background:var(--sb-accent);transition:width 0.45s ease;"></div>
                 </div>
-                <div id="fgSbPtsStat" class="fg-sb-fa" style="font-size:clamp(0.72rem,2.2vh,0.88rem);color:var(--sb-muted);"></div>
+                <div id="fgSbPtsStat" class="fg-sb-fa" style="font-size:clamp(0.72rem,2.4cqh,0.88rem);color:var(--sb-muted);"></div>
                 <button type="button" id="fgSbFlowFinishBtn" class="fg-sb-fa">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
                     <span>توقف و ثبت زمان کل فلو</span>
                 </button>
             </div>
-            <div id="fgStandbyTreeHost" style="height:100%;max-height:350px;border-radius:28px;background:radial-gradient(circle at 50% 42%, var(--sb-glow), rgba(255,255,255,0.02) 66%, transparent 100%);border:1px solid var(--sb-border);display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;"></div>
+            <div id="fgStandbyTreeHost" style="height:100%;max-height:min(92cqh,360px);border-radius:28px;background:radial-gradient(circle at 50% 42%, var(--sb-glow), rgba(255,255,255,0.02) 66%, transparent 100%);border:1px solid var(--sb-border);display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;"></div>
         </div>
 
-        <!-- Tab 2: Squircle Apple Analog Clock + Centered Apple Day Tile -->
-        <div class="fg-sb-view is-right" data-sb-idx="1" style="grid-template-columns:1fr 1fr;gap:clamp(16px,4vw,42px);">
-            <div style="display:flex;align-items:center;justify-content:center;">
-                <svg viewBox="0 0 220 220" style="width:clamp(175px,66vh,260px);height:clamp(175px,66vh,260px);filter:drop-shadow(0 8px 24px rgba(0,0,0,0.65));">
-                    <rect x="6" y="6" width="208" height="208" rx="46" fill="#000000" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
-                    <g id="fgSbSquircleTicks"></g>
-                    <g fill="#f5f5f7" font-family="'SF Pro Rounded', -apple-system, 'Arial Rounded MT Bold', system-ui, sans-serif" font-weight="700" font-size="25" text-anchor="middle" dominant-baseline="central">
-                        <text x="110" y="54">12</text>
-                        <text x="168" y="110">3</text>
-                        <text x="110" y="167">6</text>
-                        <text x="52" y="110">9</text>
-                    </g>
-                    <g id="fgSbHourHand">
-                        <line x1="110" y1="110" x2="110" y2="94" stroke="#f5f5f7" stroke-width="4" stroke-linecap="round"/>
-                        <rect x="104.5" y="58" width="11" height="39" rx="5.5" fill="#f5f5f7"/>
-                    </g>
-                    <g id="fgSbMinHand">
-                        <line x1="110" y1="110" x2="110" y2="92" stroke="#f5f5f7" stroke-width="3.4" stroke-linecap="round"/>
-                        <rect x="105.5" y="31" width="9" height="64" rx="4.5" fill="#f5f5f7"/>
-                    </g>
-                    <g id="fgSbSecHand">
-                        <line x1="110" y1="130" x2="110" y2="22" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="110" cy="110" r="6" fill="#ff9f0a"/>
-                        <circle cx="110" cy="110" r="2.2" fill="#000000"/>
-                    </g>
-                </svg>
-            </div>
-            <div class="fg-sb-fa" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-                <div style="display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:clamp(1.5rem,5.2vh,2.2rem);font-weight:700;margin-bottom:4px;">
-                    <span id="fgSbDayWeekday" style="color:#ff3b30;">سه‌شنبه</span>
-                    <span id="fgSbDayMonth" style="color:#c7bfd4;">دی</span>
+        <!-- Tab 2: Smart Stack (Left: Analog / Pride Radiance / Tree • Right: Persian Day / Month / Yazd Weather) -->
+        <div class="fg-sb-view is-right" data-sb-idx="1" style="grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,36px);touch-action:none;">
+            <div class="fg-sb-stack is-left-edge" data-sb-stack="t2L">
+                <div class="fg-sb-stack-dots" aria-hidden="true">
+                    <span class="fg-sb-stack-dot active"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span>
                 </div>
-                <div id="fgSbDayBigNum" style="font-size:clamp(5.2rem,36vh,9.2rem);font-weight:700;line-height:0.88;color:#f5f5f7;text-align:center;">--</div>
+                <!-- Card 0: Square StandBy Analog Clock (60fps) -->
+                <div class="fg-sb-stack-card is-active" data-sb-card="0" data-sb-kind="analog">
+                    <svg viewBox="0 0 220 220" style="width:min(clamp(175px,84cqh,360px),44cqw);height:auto;aspect-ratio:1/1;display:block;">
+                        <g id="fgSbSquircleTicks" class="fg-sb-sq-ticks"></g>
+                        <g fill="#f5f5f7" font-family="'SF Pro Rounded', 'Nunito', -apple-system, 'SF Pro Display', system-ui, sans-serif" font-weight="600" font-size="27" text-anchor="middle" dominant-baseline="central">
+                            <text x="110" y="50">12</text><text x="170" y="110">3</text><text x="110" y="170">6</text><text x="50" y="110">9</text>
+                        </g>
+                        <g id="fgSbHourHand" data-sb-hand="hr">
+                            <line x1="110" y1="110" x2="110" y2="91" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+                            <rect x="105.7" y="49" width="8.6" height="44" rx="4.3" fill="#ffffff"/>
+                        </g>
+                        <g id="fgSbMinHand" data-sb-hand="min">
+                            <line x1="110" y1="110" x2="110" y2="90" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                            <rect x="106.3" y="12" width="7.4" height="80" rx="3.7" fill="#ffffff"/>
+                        </g>
+                        <g id="fgSbSecHand" data-sb-hand="sec">
+                            <line x1="110" y1="132" x2="110" y2="10" stroke="#ff9f0a" stroke-width="1.9" stroke-linecap="round"/>
+                            <circle cx="110" cy="110" r="5.2" fill="#ff9f0a"/>
+                            <circle cx="110" cy="110" r="2.1" fill="#000000"/>
+                        </g>
+                    </svg>
+                </div>
+                <!-- Card 1: Apple Watch Pride Radiance (live animated neon ribbon canvas) -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="1" data-sb-kind="pride">
+                    <canvas class="fg-sb-pride-canvas" data-sb-pride="t2"></canvas>
+                </div>
+                <!-- Card 2: Synced Tree Ring -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="2" data-sb-kind="tree">
+                    <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+                        <svg viewBox="0 0 220 220" style="width:min(clamp(170px,78cqh,310px),42cqw);height:auto;aspect-ratio:1/1;transform:rotate(-90deg);">
+                            <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8"/>
+                            <circle data-sb-fill="ring" cx="110" cy="110" r="96" fill="none" stroke="var(--sb-accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603" style="transition:stroke-dashoffset 0.5s ease;filter:drop-shadow(0 0 10px var(--sb-glow));"/>
+                        </svg>
+                        <div data-sb-fill="treeHost" style="position:absolute;width:72%;height:72%;display:flex;align-items:center;justify-content:center;"></div>
+                    </div>
+                </div>
+                <!-- Card 3: Motion Butterfly Watch Face -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="3" data-sb-kind="butterfly">
+                    <div class="fg-sb-bf-wrap">
+                        <img class="fg-sb-bf-img" src="./butterfly-motion.jpg" alt="Motion butterfly" decoding="async"/>
+                        <div class="fg-sb-bf-clock">
+                            <div data-sb-fill="bfSub" style="font-size:clamp(10px,3.2cqh,13px);font-weight:600;opacity:0.85;letter-spacing:0.04em;">YAZD</div>
+                            <div data-sb-fill="bfTime" style="font-size:min(clamp(1.8rem,12cqh,3.5rem),6cqw);font-weight:300;line-height:0.96;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;">00:00</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 4: Classic Cartoon Mouse Watch Face (real separated body + rotating arms) -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="4" data-sb-kind="mouse">
+                    <div class="fg-sb-mouse-wrap">
+                        <div class="fg-sb-mouse-nums" data-sb-fill="mouseNums"></div>
+                        <img class="fg-sb-mouse-arm is-min" data-sb-mouse-hand="min" src="./mouse-arm.png" alt="" decoding="async"/>
+                        <img class="fg-sb-mouse-body" src="./mouse-body.png" alt="Classic mouse clock" decoding="async"/>
+                        <img class="fg-sb-mouse-arm is-hr" data-sb-mouse-hand="hr" src="./mouse-arm.png" alt="" decoding="async"/>
+                    </div>
+                </div>
+            </div>
+            <div class="fg-sb-stack is-right-edge" data-sb-stack="t2R">
+                <div class="fg-sb-stack-dots" aria-hidden="true">
+                    <span class="fg-sb-stack-dot active"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span>
+                </div>
+                <!-- Card 0: Centered Persian Day Tile -->
+                <div class="fg-sb-stack-card is-active" data-sb-card="0" data-sb-kind="day">
+                    <div class="fg-sb-fa" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                        <div style="display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:min(clamp(1.2rem,6.4cqh,2.5rem),4.5cqw);font-weight:700;margin-bottom:4px;">
+                            <span id="fgSbDayWeekday" data-sb-fill="dayWk" style="color:#ff3b30;">سه‌شنبه</span>
+                            <span id="fgSbDayMonth" data-sb-fill="dayMo" style="color:#c7bfd4;">دی</span>
+                        </div>
+                        <div id="fgSbDayBigNum" data-sb-fill="dayNum" style="font-size:min(clamp(4.8rem,44cqh,10.6rem),30cqw);font-weight:700;line-height:0.88;color:#f5f5f7;text-align:center;">--</div>
+                    </div>
+                </div>
+                <!-- Card 1: Monthly Persian Calendar -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="1" data-sb-kind="mcal">
+                    <div class="fg-sb-mcal" data-sb-fill="mcal"></div>
+                </div>
+                <!-- Card 2: Live Yazd Weather -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="2" data-sb-kind="weather">
+                    <div style="display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 16px;text-align:left;width:100%;max-width:260px;">
+                        <div style="display:inline-flex;align-items:center;gap:6px;font-size:clamp(1.1rem,4.2cqh,1.5rem);font-weight:700;color:#f5f5f7;">
+                            <span>Yazd</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                        </div>
+                        <div data-sb-fill="wTemp" style="font-size:min(clamp(3.8rem,27cqh,7rem),12.5cqw);font-weight:600;line-height:0.94;letter-spacing:-0.035em;color:#f5f5f7;font-variant-numeric:tabular-nums;">--°</div>
+                        <div data-sb-fill="wIcon" style="margin-top:6px;color:#f5f5f7;display:inline-flex;"></div>
+                        <div data-sb-fill="wDesc" style="font-size:clamp(0.95rem,3.8cqh,1.35rem);font-weight:600;color:#f5f5f7;margin-top:2px;">Loading…</div>
+                        <div data-sb-fill="wHL" style="font-size:clamp(0.88rem,3.2cqh,1.18rem);font-weight:500;color:rgba(245,245,247,0.88);font-variant-numeric:tabular-nums;"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Tab 3: Synced Tree Ring + English iPhone Weather Widget (Yazd) -->
-        <div class="fg-sb-view is-right" data-sb-idx="2" style="grid-template-columns:0.95fr 1.05fr;gap:clamp(16px,3.5vw,38px);">
-            <div style="position:relative;display:flex;align-items:center;justify-content:center;">
-                <svg viewBox="0 0 220 220" style="width:clamp(190px,68vh,275px);height:clamp(190px,68vh,275px);transform:rotate(-90deg);">
-                    <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8"/>
-                    <circle id="fgSbRingCircle" cx="110" cy="110" r="96" fill="none" stroke="var(--sb-accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603" style="transition:stroke-dashoffset 0.5s ease;filter:drop-shadow(0 0 10px var(--sb-glow));"/>
-                </svg>
-                <div id="fgStandbyTreeHostRing" style="position:absolute;width:72%;height:72%;display:flex;align-items:center;justify-content:center;"></div>
-            </div>
-            <div style="display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 16px;text-align:left;">
-                <div style="display:inline-flex;align-items:center;gap:6px;font-size:clamp(1.15rem,4vh,1.45rem);font-weight:700;color:#f5f5f7;">
-                    <span>Yazd</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        <!-- Tab 3: Smart Stack (Left: Tree Ring / Analog / Pride Radiance • Right: Yazd Weather / Persian Day / Month) -->
+        <div class="fg-sb-view is-right" data-sb-idx="2" style="grid-template-columns:0.95fr 1.05fr;gap:clamp(10px,3vw,36px);touch-action:none;">
+            <div class="fg-sb-stack is-left-edge" data-sb-stack="t3L">
+                <div class="fg-sb-stack-dots" aria-hidden="true">
+                    <span class="fg-sb-stack-dot active"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span>
                 </div>
-                <div id="fgSbWeatherTemp" style="font-size:clamp(4.4rem,25vh,6.8rem);font-weight:600;line-height:0.94;letter-spacing:-0.035em;color:#f5f5f7;font-variant-numeric:tabular-nums;">--<span style="font-size:0.92em;font-weight:600;vertical-align:baseline;">°</span></div>
-                <div id="fgSbWeatherIcon" style="margin-top:6px;color:#f5f5f7;display:inline-flex;"></div>
-                <div id="fgSbWeatherDesc" style="font-size:clamp(1rem,3.6vh,1.3rem);font-weight:600;color:#f5f5f7;margin-top:2px;">Loading…</div>
-                <div id="fgSbWeatherHL" style="font-size:clamp(0.9rem,3vh,1.15rem);font-weight:500;color:rgba(245,245,247,0.88);font-variant-numeric:tabular-nums;"></div>
+                <!-- Card 0: Synced Tree Ring -->
+                <div class="fg-sb-stack-card is-active" data-sb-card="0" data-sb-kind="tree">
+                    <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+                        <svg viewBox="0 0 220 220" style="width:min(clamp(170px,78cqh,310px),42cqw);height:auto;aspect-ratio:1/1;transform:rotate(-90deg);">
+                            <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8"/>
+                            <circle id="fgSbRingCircle" data-sb-fill="ring" cx="110" cy="110" r="96" fill="none" stroke="var(--sb-accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603" style="transition:stroke-dashoffset 0.5s ease;filter:drop-shadow(0 0 10px var(--sb-glow));"/>
+                        </svg>
+                        <div id="fgStandbyTreeHostRing" data-sb-fill="treeHost" style="position:absolute;width:72%;height:72%;display:flex;align-items:center;justify-content:center;"></div>
+                    </div>
+                </div>
+                <!-- Card 1: Square StandBy Analog Clock (60fps) -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="1" data-sb-kind="analog">
+                    <svg viewBox="0 0 220 220" style="width:min(clamp(175px,84cqh,360px),44cqw);height:auto;aspect-ratio:1/1;display:block;">
+                        <g class="fg-sb-sq-ticks"></g>
+                        <g fill="#f5f5f7" font-family="'SF Pro Rounded', 'Nunito', -apple-system, 'SF Pro Display', system-ui, sans-serif" font-weight="600" font-size="27" text-anchor="middle" dominant-baseline="central">
+                            <text x="110" y="50">12</text><text x="170" y="110">3</text><text x="110" y="170">6</text><text x="50" y="110">9</text>
+                        </g>
+                        <g data-sb-hand="hr">
+                            <line x1="110" y1="110" x2="110" y2="91" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+                            <rect x="105.7" y="49" width="8.6" height="44" rx="4.3" fill="#ffffff"/>
+                        </g>
+                        <g data-sb-hand="min">
+                            <line x1="110" y1="110" x2="110" y2="90" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                            <rect x="106.3" y="12" width="7.4" height="80" rx="3.7" fill="#ffffff"/>
+                        </g>
+                        <g data-sb-hand="sec">
+                            <line x1="110" y1="132" x2="110" y2="10" stroke="#ff9f0a" stroke-width="1.9" stroke-linecap="round"/>
+                            <circle cx="110" cy="110" r="5.2" fill="#ff9f0a"/>
+                            <circle cx="110" cy="110" r="2.1" fill="#000000"/>
+                        </g>
+                    </svg>
+                </div>
+                <!-- Card 2: Apple Watch Pride Radiance (live animated neon ribbon canvas) -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="2" data-sb-kind="pride">
+                    <canvas class="fg-sb-pride-canvas" data-sb-pride="t3"></canvas>
+                </div>
+                <!-- Card 3: Motion Butterfly Watch Face -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="3" data-sb-kind="butterfly">
+                    <div class="fg-sb-bf-wrap">
+                        <img class="fg-sb-bf-img" src="./butterfly-motion.jpg" alt="Motion butterfly" decoding="async"/>
+                        <div class="fg-sb-bf-clock">
+                            <div data-sb-fill="bfSub" style="font-size:clamp(10px,3.2cqh,13px);font-weight:600;opacity:0.85;letter-spacing:0.04em;">YAZD</div>
+                            <div data-sb-fill="bfTime" style="font-size:min(clamp(1.8rem,12cqh,3.5rem),6cqw);font-weight:300;line-height:0.96;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;">00:00</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 4: Classic Cartoon Mouse Watch Face (real separated body + rotating arms) -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="4" data-sb-kind="mouse">
+                    <div class="fg-sb-mouse-wrap">
+                        <div class="fg-sb-mouse-nums" data-sb-fill="mouseNums"></div>
+                        <img class="fg-sb-mouse-arm is-min" data-sb-mouse-hand="min" src="./mouse-arm.png" alt="" decoding="async"/>
+                        <img class="fg-sb-mouse-body" src="./mouse-body.png" alt="Classic mouse clock" decoding="async"/>
+                        <img class="fg-sb-mouse-arm is-hr" data-sb-mouse-hand="hr" src="./mouse-arm.png" alt="" decoding="async"/>
+                    </div>
+                </div>
+            </div>
+            <div class="fg-sb-stack is-right-edge" data-sb-stack="t3R">
+                <div class="fg-sb-stack-dots" aria-hidden="true">
+                    <span class="fg-sb-stack-dot active"></span><span class="fg-sb-stack-dot"></span><span class="fg-sb-stack-dot"></span>
+                </div>
+                <!-- Card 0: Live Yazd Weather -->
+                <div class="fg-sb-stack-card is-active" data-sb-card="0" data-sb-kind="weather">
+                    <div style="display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 16px;text-align:left;width:100%;max-width:260px;">
+                        <div style="display:inline-flex;align-items:center;gap:6px;font-size:clamp(1.1rem,4.2cqh,1.5rem);font-weight:700;color:#f5f5f7;">
+                            <span>Yazd</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                        </div>
+                        <div id="fgSbWeatherTemp" data-sb-fill="wTemp" style="font-size:min(clamp(3.8rem,27cqh,7rem),12.5cqw);font-weight:600;line-height:0.94;letter-spacing:-0.035em;color:#f5f5f7;font-variant-numeric:tabular-nums;">--<span style="font-size:0.92em;font-weight:600;vertical-align:baseline;">°</span></div>
+                        <div id="fgSbWeatherIcon" data-sb-fill="wIcon" style="margin-top:6px;color:#f5f5f7;display:inline-flex;"></div>
+                        <div id="fgSbWeatherDesc" data-sb-fill="wDesc" style="font-size:clamp(0.95rem,3.8cqh,1.35rem);font-weight:600;color:#f5f5f7;margin-top:2px;">Loading…</div>
+                        <div id="fgSbWeatherHL" data-sb-fill="wHL" style="font-size:clamp(0.88rem,3.2cqh,1.18rem);font-weight:500;color:rgba(245,245,247,0.88);font-variant-numeric:tabular-nums;"></div>
+                    </div>
+                </div>
+                <!-- Card 1: Centered Persian Day Tile -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="1" data-sb-kind="day">
+                    <div class="fg-sb-fa" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                        <div style="display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:min(clamp(1.2rem,6.4cqh,2.5rem),4.5cqw);font-weight:700;margin-bottom:4px;">
+                            <span data-sb-fill="dayWk" style="color:#ff3b30;">سه‌شنبه</span>
+                            <span data-sb-fill="dayMo" style="color:#c7bfd4;">دی</span>
+                        </div>
+                        <div data-sb-fill="dayNum" style="font-size:min(clamp(4.8rem,44cqh,10.6rem),30cqw);font-weight:700;line-height:0.88;color:#f5f5f7;text-align:center;">--</div>
+                    </div>
+                </div>
+                <!-- Card 2: Monthly Persian Calendar -->
+                <div class="fg-sb-stack-card is-below" data-sb-card="2" data-sb-kind="mcal">
+                    <div class="fg-sb-mcal" data-sb-fill="mcal"></div>
+                </div>
             </div>
         </div>
 
         <!-- Tab 4: Apple Watch Activity Rings + Duo Accountability -->
-        <div class="fg-sb-view is-right" data-sb-idx="3" dir="rtl" style="grid-template-columns:1fr 1fr;gap:clamp(16px,3.5vw,38px);">
+        <div class="fg-sb-view is-right" data-sb-idx="3" dir="rtl" style="grid-template-columns:1fr 1fr;gap:clamp(14px,3.5cqw,38px);">
             <div style="display:flex;align-items:center;justify-content:center;">
-                <svg viewBox="0 0 220 220" style="width:clamp(185px,68vh,265px);height:clamp(185px,68vh,265px);transform:rotate(-90deg);">
+                <svg viewBox="0 0 220 220" style="width:min(clamp(165px,80cqh,320px),42cqw);height:auto;aspect-ratio:1/1;transform:rotate(-90deg);">
                     <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,55,95,0.18)" stroke-width="18"/>
                     <circle cx="110" cy="110" r="70" fill="none" stroke="rgba(48,209,88,0.18)" stroke-width="18"/>
                     <circle cx="110" cy="110" r="48" fill="none" stroke="rgba(100,210,255,0.18)" stroke-width="18"/>
@@ -21115,26 +21383,26 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             </div>
         </div>
 
-        <!-- Tab 5: Full-frame rounded StandBy ELAPSED desk clock (natural proportion, big presence) -->
-        <div class="fg-sb-view is-right" data-sb-idx="4" style="grid-template-columns:1.68fr 0.32fr;gap:clamp(8px,2vw,20px);padding:0 8px;">
-            <div style="display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,12px);min-width:0;">
-                <span id="fgSbElapM" style="font-family:'SF Pro Rounded','Arial Rounded MT Bold',-apple-system,system-ui,sans-serif;font-weight:700;font-size:clamp(5.2rem,48dvh,13.2rem);line-height:0.86;letter-spacing:-0.03em;color:var(--sb-accent);font-variant-numeric:tabular-nums;">00</span>
-                <span style="display:inline-flex;flex-direction:column;gap:clamp(14px,5.2dvh,28px);margin:0 2px;">
-                    <span style="width:clamp(14px,5.2dvh,26px);height:clamp(14px,5.2dvh,26px);border-radius:999px;background:var(--sb-accent);display:block;"></span>
-                    <span style="width:clamp(14px,5.2dvh,26px);height:clamp(14px,5.2dvh,26px);border-radius:999px;background:var(--sb-accent);display:block;"></span>
+        <!-- Tab 5: Full-frame rounded StandBy ELAPSED desk clock (big desk-clock presence) -->
+        <div class="fg-sb-view is-right" data-sb-idx="4" style="grid-template-columns:1.74fr 0.26fr;gap:clamp(6px,1.6cqw,16px);padding:0 6px;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.1cqw,10px);min-width:0;">
+                <span id="fgSbElapM" style="font-family:'SF Pro Rounded','Nunito','Arial Rounded MT Bold',-apple-system,system-ui,sans-serif;font-weight:700;font-size:min(clamp(5.2rem,78cqh,18rem),29cqw);line-height:0.84;letter-spacing:-0.035em;color:var(--sb-accent);font-variant-numeric:tabular-nums;">00</span>
+                <span style="display:inline-flex;flex-direction:column;gap:min(clamp(16px,6.8cqh,36px),3cqw);margin:0 2px;">
+                    <span style="width:min(clamp(16px,6.8cqh,34px),3cqw);height:min(clamp(16px,6.8cqh,34px),3cqw);border-radius:999px;background:var(--sb-accent);display:block;"></span>
+                    <span style="width:min(clamp(16px,6.8cqh,34px),3cqw);height:min(clamp(16px,6.8cqh,34px),3cqw);border-radius:999px;background:var(--sb-accent);display:block;"></span>
                 </span>
-                <span id="fgSbElapS" style="font-family:'SF Pro Rounded','Arial Rounded MT Bold',-apple-system,system-ui,sans-serif;font-weight:700;font-size:clamp(5.2rem,48dvh,13.2rem);line-height:0.86;letter-spacing:-0.03em;color:var(--sb-accent);font-variant-numeric:tabular-nums;">00</span>
+                <span id="fgSbElapS" style="font-family:'SF Pro Rounded','Nunito','Arial Rounded MT Bold',-apple-system,system-ui,sans-serif;font-weight:700;font-size:min(clamp(5.2rem,78cqh,18rem),29cqw);line-height:0.84;letter-spacing:-0.035em;color:var(--sb-accent);font-variant-numeric:tabular-nums;">00</span>
             </div>
-            <div style="display:flex;flex-direction:column;justify-content:space-between;height:78%;padding:8px 0;text-align:left;">
+            <div style="display:flex;flex-direction:column;justify-content:space-between;height:78%;padding:8px 0;text-align:left;min-width:0;">
                 <div>
-                    <div style="font-size:clamp(0.95rem,3.4vh,1.3rem);font-weight:700;letter-spacing:0.01em;">
+                    <div style="font-size:min(clamp(0.88rem,3.6cqh,1.3rem),2.6cqw);font-weight:700;letter-spacing:0.01em;white-space:nowrap;">
                         <span id="fgSbT5Day" style="color:var(--sb-accent);">WED</span> <span id="fgSbT5Num" style="color:#f5f5f7;">30</span>
                     </div>
-                    <div id="fgSbT5Temp" style="font-size:clamp(1rem,3.8vh,1.4rem);font-weight:600;color:#f5f5f7;margin-top:2px;">--°</div>
+                    <div id="fgSbT5Temp" style="font-size:min(clamp(0.95rem,4cqh,1.4rem),2.8cqw);font-weight:600;color:#f5f5f7;margin-top:2px;">--°</div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:2px;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sb-accent)" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
-                    <div id="fgSbT5EndTime" style="font-size:clamp(0.95rem,3.2vh,1.25rem);font-weight:600;color:#f5f5f7;font-variant-numeric:tabular-nums;">--:--</div>
+                    <div id="fgSbT5EndTime" style="font-size:min(clamp(0.86rem,3.4cqh,1.25rem),2.5cqw);font-weight:600;color:#f5f5f7;font-variant-numeric:tabular-nums;white-space:nowrap;">--:--</div>
                 </div>
             </div>
         </div>
@@ -21142,96 +21410,108 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         <!-- Tab 6: Full-Frame Bubbly StandBy Wall Clock (fills OLED screen calmly) -->
         <div class="fg-sb-view is-right" data-sb-idx="5" style="display:grid;place-items:center;">
             <div style="display:flex;align-items:center;justify-content:center;gap:0;max-width:100%;">
-                <span id="fgSbBubH" class="fg-sb-bubbly" style="font-size:clamp(6.8rem,64dvh,16rem);color:#e07cb7;transform:rotate(-4deg) translateX(8px);">3</span>
-                <span style="display:inline-flex;flex-direction:column;gap:clamp(16px,6.4dvh,32px);margin:0 clamp(6px,1.8vw,16px);z-index:3;">
-                    <span class="fg-sb-colon-dot" style="width:clamp(24px,9.2dvh,44px);height:clamp(24px,9.2dvh,44px);border-radius:999px;background:#7a7d85;display:block;"></span>
-                    <span class="fg-sb-colon-dot" style="width:clamp(24px,9.2dvh,44px);height:clamp(24px,9.2dvh,44px);border-radius:999px;background:radial-gradient(circle at 30% 30%, #f5f3ff, #8b85a8);display:block;animation-delay:0.8s;"></span>
+                <span id="fgSbBubH" class="fg-sb-bubbly" style="font-size:min(clamp(6.2rem,90cqh,22rem),34cqw);color:#e07cb7;transform:rotate(-4deg) translateX(0.04em);">3</span>
+                <span style="display:inline-flex;flex-direction:column;gap:min(clamp(18px,8cqh,40px),3.8cqw);margin:0 clamp(6px,1.8cqw,16px);z-index:3;">
+                    <span class="fg-sb-colon-dot" style="width:min(clamp(24px,11.5cqh,54px),5.2cqw);height:min(clamp(24px,11.5cqh,54px),5.2cqw);border-radius:999px;background:#7a7d85;display:block;"></span>
+                    <span class="fg-sb-colon-dot" style="width:min(clamp(24px,11.5cqh,54px),5.2cqw);height:min(clamp(24px,11.5cqh,54px),5.2cqw);border-radius:999px;background:radial-gradient(circle at 30% 30%, #f5f3ff, #8b85a8);display:block;animation-delay:0.8s;"></span>
                 </span>
-                <span id="fgSbBubM1" class="fg-sb-bubbly" style="font-size:clamp(6.8rem,64dvh,16rem);color:#a78bfa;transform:rotate(3deg) translateX(-6px);z-index:2;">0</span>
-                <span id="fgSbBubM2" class="fg-sb-bubbly" style="font-size:clamp(6.8rem,64dvh,16rem);color:#a23bb8;transform:rotate(-3deg) translateX(-18px);">0</span>
+                <span id="fgSbBubM1" class="fg-sb-bubbly" style="font-size:min(clamp(6.2rem,90cqh,22rem),34cqw);color:#a78bfa;transform:rotate(3deg) translateX(-0.03em);z-index:2;">0</span>
+                <span id="fgSbBubM2" class="fg-sb-bubbly" style="font-size:min(clamp(6.2rem,90cqh,22rem),34cqw);color:#a23bb8;transform:rotate(-3deg) translateX(-0.08em);">0</span>
             </div>
         </div>
 
-        <!-- Tab 7: Authentic Apple Watch Solar Dial + StandBy Horizon -->
-        <div class="fg-sb-view is-right" data-sb-idx="6" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10px;background:radial-gradient(ellipse 72% 58% at 50% 62%, rgba(56,118,168,0.22), rgba(20,30,68,0.12) 52%, transparent 82%);">
-            <div style="position:relative;aspect-ratio:640/240;width:min(94%,calc(min(74dvh,300px)*640/240));max-width:720px;">
-                <svg viewBox="0 0 640 240" style="display:block;width:100%;height:100%;overflow:visible;">
-                    <defs>
-                        <linearGradient id="fgSbSkyLine" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-                            <stop offset="18%" stop-color="rgba(255,255,255,0.24)"/>
-                            <stop offset="50%" stop-color="var(--sb-accent)" stop-opacity="0.72"/>
-                            <stop offset="82%" stop-color="rgba(255,255,255,0.24)"/>
-                            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-                        </linearGradient>
-                        <radialGradient id="fgSbSunOrb" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
-                            <stop offset="32%" stop-color="var(--sb-accent)" stop-opacity="0.92"/>
-                            <stop offset="100%" stop-color="var(--sb-accent)" stop-opacity="0"/>
-                        </radialGradient>
-                        <linearGradient id="fgSbArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                            <stop offset="0%" stop-color="#ff9f0a" stop-opacity="0.85"/>
-                            <stop offset="50%" stop-color="var(--sb-accent)" stop-opacity="1"/>
-                            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.95"/>
-                        </linearGradient>
-                    </defs>
-                    <!-- Ambient horizon line + fine tick marks (Apple Watch Solar Dial) -->
-                    <line x1="20" y1="186" x2="620" y2="186" stroke="url(#fgSbSkyLine)" stroke-width="1.5"/>
-                    <g id="fgSbSolarTicks" stroke="rgba(255,255,255,0.20)" stroke-width="1.2"></g>
-                    <!-- Below-horizon faint reflection -->
-                    <path d="M 80 186 Q 320 220 560 186" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="2" stroke-dasharray="3 6"/>
-                    <!-- Inactive full daylight/focus arc (apex y=66, length=551) -->
-                    <path d="M 80 186 Q 320 -54 560 186" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="3.5" stroke-linecap="round"/>
-                    <!-- Active lit progress arc -->
-                    <path id="fgSbSolarArcFill" d="M 80 186 Q 320 -54 560 186" fill="none" stroke="url(#fgSbArcGrad)" stroke-width="4" stroke-linecap="round" stroke-dasharray="551" stroke-dashoffset="551" style="transition:stroke-dashoffset 0.6s ease;filter:drop-shadow(0 0 10px var(--sb-glow));"/>
-                    <!-- Vertical drop guide from orb to horizon -->
-                    <line id="fgSbSolarDrop" x1="80" y1="186" x2="80" y2="186" stroke="var(--sb-accent)" stroke-width="1" stroke-dasharray="2 3" opacity="0.45"/>
-                    <!-- Gliding solar orb -->
-                    <g id="fgSbSolarOrb" transform="translate(80, 186)" style="transition:transform 0.6s ease;">
-                        <circle r="22" fill="url(#fgSbSunOrb)"/>
-                        <circle r="6" fill="#ffffff"/>
+        <!-- Tab 7: Apple StandBy Full-Screen Wide Analog Clock (soft tinted background + end-time & live Yazd weather complications) -->
+        <div class="fg-sb-view is-right" data-sb-idx="6" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            <svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;overflow:visible;">
+                <!-- Radial connector dashes aligned to true center (422, 195) -->
+                <g stroke-width="5.5" stroke-linecap="round">
+                    <!-- 11 & 1 flanking 12 -->
+                    <line class="fg-sb-t7-tick" x1="322" y1="32" x2="352" y2="86"/>
+                    <line class="fg-sb-t7-tick" x1="522" y1="32" x2="492" y2="86"/>
+                    <!-- 7 & 5 flanking 6 -->
+                    <line class="fg-sb-t7-tick" x1="322" y1="358" x2="352" y2="304"/>
+                    <line class="fg-sb-t7-tick" x1="522" y1="358" x2="492" y2="304"/>
+                    <!-- Subtle diagonal dashes inward of 10, 2, 4, 8 -->
+                    <line class="fg-sb-t7-tick" x1="232" y1="92" x2="274" y2="117"/>
+                    <line class="fg-sb-t7-tick" x1="612" y1="92" x2="570" y2="117"/>
+                    <line class="fg-sb-t7-tick" x1="232" y1="298" x2="274" y2="273"/>
+                    <line class="fg-sb-t7-tick" x1="612" y1="298" x2="570" y2="273"/>
+                    <!-- Horizontal dashes next to 9 & 3 -->
+                    <line class="fg-sb-t7-tick" x1="142" y1="195" x2="206" y2="195"/>
+                    <line class="fg-sb-t7-tick" x1="638" y1="195" x2="702" y2="195"/>
+                </g>
+                <!-- Wide extended Apple StandBy numerals (12, 2, 3, 4, 6, 8, 9, 10) -->
+                <g font-family="'SF Pro Display', -apple-system, 'Helvetica Neue', system-ui, sans-serif" font-weight="600" font-size="78" text-anchor="middle" dominant-baseline="central">
+                    <text class="fg-sb-t7-num" transform="translate(422,58) scale(1.22,1)">12</text>
+                    <text class="fg-sb-t7-num" transform="translate(662,84) scale(1.22,1)">2</text>
+                    <text class="fg-sb-t7-num" transform="translate(756,195) scale(1.22,1)">3</text>
+                    <text class="fg-sb-t7-num" transform="translate(658,308) scale(1.22,1)">4</text>
+                    <text class="fg-sb-t7-num" transform="translate(422,332) scale(1.22,1)">6</text>
+                    <text class="fg-sb-t7-num" transform="translate(186,308) scale(1.22,1)">8</text>
+                    <text class="fg-sb-t7-num" transform="translate(88,195) scale(1.22,1)">9</text>
+                    <text class="fg-sb-t7-num" transform="translate(178,84) scale(1.22,1)">10</text>
+                </g>
+                <!-- Left complication: live session end time (pure SVG, iOS PWA-safe) -->
+                <g class="fg-sb-t7-widget" transform="translate(278,195)">
+                    <g transform="translate(-49,-8.5) scale(0.72)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--t7-widget);">
+                        <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6M22 6l-3-3"/>
                     </g>
-                    <!-- Start & End anchors -->
-                    <circle cx="80" cy="186" r="3.5" fill="rgba(255,255,255,0.55)"/>
-                    <circle cx="560" cy="186" r="3.5" fill="rgba(255,255,255,0.55)"/>
-                    <text id="fgSbSolarStart" x="80" y="214" fill="rgba(255,255,255,0.58)" font-size="13" font-weight="600" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">--:--</text>
-                    <text id="fgSbSolarEnd" x="560" y="214" fill="rgba(255,255,255,0.58)" font-size="13" font-weight="600" text-anchor="middle" font-family="-apple-system,system-ui,sans-serif">--:--</text>
-                </svg>
-                <!-- Calm SF Pro clock strictly inside the arch chamber (y=101..178), zero overlap with apex y=66 -->
-                <div style="position:absolute;top:41%;bottom:25%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none;white-space:nowrap;">
-                    <div style="font-size:clamp(8px,2.2dvh,10px);font-weight:700;letter-spacing:0.18em;color:var(--sb-accent);opacity:0.88;line-height:1;text-transform:uppercase;">Solar Focus</div>
-                    <div id="fgSbSolarTime" style="font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;font-size:clamp(2.1rem,16dvh,4.2rem);font-weight:400;line-height:0.95;letter-spacing:-0.035em;color:#f5f5f7;font-variant-numeric:tabular-nums;">25:00</div>
-                </div>
-                <!-- Task title cleanly below the horizon between start/end anchors -->
-                <div id="fgSbSolarTask" class="fg-sb-fa" style="position:absolute;top:85%;left:50%;transform:translateX(-50%);font-size:clamp(0.70rem,2.4dvh,0.88rem);color:rgba(245,245,247,0.68);font-weight:500;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-align:center;">تمرکز آزاد</div>
-            </div>
+                    <text id="fgSbT7EndTime" x="9" y="1" font-family="-apple-system,'SF Pro Display',system-ui,sans-serif" font-size="22" font-weight="600" letter-spacing="-0.01em" text-anchor="middle" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">--:--</text>
+                </g>
+                <!-- Right complication: live Yazd weather (pure SVG, iOS PWA-safe) -->
+                <g class="fg-sb-t7-widget" transform="translate(566,195)">
+                    <g id="fgSbT7WIcon" transform="translate(-38,-9.5) scale(0.8)" style="color:var(--t7-widget);"></g>
+                    <text id="fgSbT7WTemp" x="12" y="1" font-family="-apple-system,'SF Pro Display',system-ui,sans-serif" font-size="23" font-weight="600" letter-spacing="-0.01em" text-anchor="middle" dominant-baseline="central" style="font-variant-numeric:tabular-nums;">--°</text>
+                </g>
+                <!-- Authentic Apple smooth-sweeping hands -->
+                <g style="filter:var(--t7-hand-shadow);">
+                    <g id="fgSbT7HourHand">
+                        <line class="fg-sb-t7-hand" x1="422" y1="195" x2="422" y2="162" stroke-width="6.5" stroke-linecap="round"/>
+                        <rect class="fg-sb-t7-hand" x="413.5" y="76" width="17" height="88" rx="8.5" stroke="none"/>
+                    </g>
+                    <g id="fgSbT7MinHand">
+                        <line class="fg-sb-t7-hand" x1="422" y1="195" x2="422" y2="159" stroke-width="6" stroke-linecap="round"/>
+                        <rect class="fg-sb-t7-hand" x="414.8" y="24" width="14.4" height="138" rx="7.2" stroke="none"/>
+                    </g>
+                </g>
+                <g id="fgSbT7SecHand">
+                    <line class="fg-sb-t7-sec" x1="422" y1="228" x2="422" y2="18" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle class="fg-sb-t7-sec" cx="422" cy="195" r="8.2" stroke="none"/>
+                    <circle class="fg-sb-t7-pivot-hole" cx="422" cy="195" r="3.4"/>
+                </g>
+            </svg>
         </div>
         <!-- Tab 8: Apple StandBy Dotted World Clock with LIVE Solar Terminator & Yazd, Iran Pin -->
         <div class="fg-sb-view is-right" data-sb-idx="7" style="position:absolute;inset:0;display:block;overflow:hidden;background:#000000;">
             <svg id="fgSbWorldSvg" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;"></svg>
             <!-- Top-left target end-time badge (matching alarm spot in reference) -->
-            <div style="position:absolute;top:max(10px,4dvh);left:max(12px,2vw);display:inline-flex;align-items:center;gap:5px;color:#f5f5f7;font-size:clamp(0.76rem,2.8dvh,0.96rem);font-weight:700;font-variant-numeric:tabular-nums;">
+            <div style="position:absolute;top:max(10px,4cqh);left:max(10px,1.8cqw);display:inline-flex;align-items:center;gap:5px;color:#f5f5f7;font-size:clamp(0.76rem,2.8cqh,0.96rem);font-weight:700;font-variant-numeric:tabular-nums;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f5f5f7" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
                 <span id="fgSbT8EndTime">--:--</span>
             </div>
             <!-- Bottom-left Yazd pin label + crisp live clock -->
-            <div style="position:absolute;bottom:max(14px,6dvh);left:max(12px,2vw);display:flex;flex-direction:column;gap:1px;">
-                <div style="display:inline-flex;align-items:center;gap:5px;color:#ff9f0a;font-size:clamp(0.9rem,3.2dvh,1.18rem);font-weight:700;">
+            <div style="position:absolute;bottom:max(12px,6cqh);left:max(10px,1.8cqw);display:flex;flex-direction:column;gap:1px;">
+                <div style="display:inline-flex;align-items:center;gap:5px;color:#ff9f0a;font-size:clamp(0.88rem,3.2cqh,1.18rem);font-weight:700;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
                     <span>Yazd</span>
                 </div>
-                <div id="fgSbT8Clock" style="font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;font-size:clamp(2.8rem,18dvh,4.8rem);font-weight:500;line-height:0.94;letter-spacing:-0.03em;color:#f5f5f7;font-variant-numeric:tabular-nums;">00:00</div>
+                <div id="fgSbT8Clock" style="font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;font-size:min(clamp(2.4rem,19cqh,5rem),13cqw);font-weight:500;line-height:0.94;letter-spacing:-0.03em;color:#f5f5f7;font-variant-numeric:tabular-nums;">00:00</div>
             </div>
+        </div>
+        <!-- Tab 9: Authentic Apple Watch Unity Lights (fixed emerald green & crimson red volumetric light shader + yellow second hand) -->
+        <div class="fg-sb-view is-right" data-sb-idx="8" style="position:absolute;inset:0;display:block;overflow:hidden;background:#000000;">
+            <canvas id="fgSbUnityCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
         </div>
     </div>
 
     <!-- Ultra-minimal corner toolbar -->
     <div class="fg-sb-controls" role="toolbar" aria-label="StandBy controls">
-        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="emerald" style="background:#74d680;" aria-label="Green"></button>
-        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="amber" style="background:#f4c95d;" aria-label="Amber"></button>
-        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="sky" style="background:#5eead4;" aria-label="Teal"></button>
-        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="violet" style="background:#c4b5fd;" aria-label="Violet"></button>
-        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="rose" style="background:#fda4af;" aria-label="Rose"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="black" style="background:#141416;" aria-label="Black"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="emerald" style="background:#9ac79b;" aria-label="Sage"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="amber" style="background:#e9cc92;" aria-label="Cream"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="sky" style="background:#8ec5cd;" aria-label="Mist teal"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="violet" style="background:#b9a4dc;" aria-label="Lavender"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="rose" style="background:#f2b08d;" aria-label="Peach"></button>
         <button type="button" class="fg-sb-tiny-dot" data-sb-pick="night" style="background:#ff453a;" aria-label="Night red"></button>
         <button type="button" id="fgSbFlowQuickBtn" class="fg-sb-icon-btn" title="توقف و ثبت زمان کل فلو" aria-label="Finish Flowtime">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -21252,7 +21532,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     const VIEW_KEY = 'fgStandbyView';
     const WEATHER_CACHE_KEY = 'fgStandbyYazdWeather';
     const WEATHER_TTL_MS = 5 * 60 * 1000;
-    const TOTAL_VIEWS = 8;
+    const TOTAL_VIEWS = 9;
     // Route through your existing Cloudflare Worker first (100% no-VPN + CORS-safe from Iran)
     const WEATHER_PROXY_URL = 'https://fg-ntfy-proxy.m-jalili0269.workers.dev/weather-yazd';
 
@@ -21274,16 +21554,80 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
     try {
         const st = window.localStorage.getItem(THEME_KEY);
-        if (st && ['emerald', 'amber', 'sky', 'violet', 'rose', 'night'].includes(st)) userPickedTheme = st;
+        if (st && ['black', 'emerald', 'amber', 'sky', 'violet', 'rose', 'night'].includes(st)) userPickedTheme = st;
         const sv = parseInt(window.localStorage.getItem(VIEW_KEY) || '0', 10);
         if (sv >= 0 && sv < TOTAL_VIEWS) activeIdx = sv;
     } catch (e) {}
 
     function applyEffectiveTheme() {
-        const h = new Date().getHours();
-        const eff = userPickedTheme || ((h >= 22 || h < 6) ? 'night' : 'emerald');
+        const eff = userPickedTheme || 'black';
         overlay.setAttribute('data-sb-theme', eff);
+        overlay.setAttribute('data-sb-t7-on', activeIdx === 6 ? '1' : '0');
         overlay.querySelectorAll('[data-sb-pick]').forEach(dot => dot.classList.toggle('active', dot.getAttribute('data-sb-pick') === eff));
+    }
+
+    const STACK_KEY = 'fgStandbyStacks';
+    let stackState = { t2L: 0, t2R: 0, t3L: 0, t3R: 0 };
+    let prideRafId = null, lastMonthCalKey = '';
+    try {
+        const rawSk = window.localStorage.getItem(STACK_KEY);
+        if (rawSk) {
+            const parsed = JSON.parse(rawSk);
+            ['t2L', 't2R', 't3L', 't3R'].forEach(k => {
+                const maxC = (k === 't2L' || k === 't3L') ? 5 : 3;
+                if (parsed && typeof parsed[k] === 'number' && parsed[k] >= 0 && parsed[k] < maxC) stackState[k] = parsed[k];
+            });
+        }
+    } catch (e) {}
+
+    function applyStackUI(key) {
+        const box = overlay.querySelector(`[data-sb-stack="${key}"]`);
+        if (!box) return;
+        const cur = stackState[key] || 0;
+        box.querySelectorAll('.fg-sb-stack-card').forEach(card => {
+            const ci = Number(card.getAttribute('data-sb-card'));
+            card.classList.toggle('is-active', ci === cur);
+            card.classList.toggle('is-above', ci < cur);
+            card.classList.toggle('is-below', ci > cur);
+        });
+        box.querySelectorAll('.fg-sb-stack-dot').forEach((dot, i) => dot.classList.toggle('active', i === cur));
+    }
+    function applyAllStacks() {
+        ['t2L', 't2R', 't3L', 't3R'].forEach(applyStackUI);
+    }
+    const stackPeekTimers = {};
+    function peekStackDots(key) {
+        const box = overlay.querySelector(`[data-sb-stack="${key}"]`);
+        if (!box) return;
+        box.classList.add('is-stack-peeking');
+        if (stackPeekTimers[key]) clearTimeout(stackPeekTimers[key]);
+        stackPeekTimers[key] = setTimeout(() => { box.classList.remove('is-stack-peeking'); }, 1600);
+    }
+    function stepStack(key, delta) {
+        const box = overlay.querySelector(`[data-sb-stack="${key}"]`);
+        if (!box) return;
+        const count = box.querySelectorAll('.fg-sb-stack-card').length;
+        if (count <= 1) return;
+        stackState[key] = ((stackState[key] || 0) + delta + count) % count;
+        try { window.localStorage.setItem(STACK_KEY, JSON.stringify(stackState)); } catch (e) {}
+        applyStackUI(key);
+        peekStackDots(key);
+        syncAnalogSweepLoop();
+        syncPrideLoop();
+    }
+    function isStackCardVisible(kind) {
+        if (!overlay.classList.contains('open')) return false;
+        if (activeIdx === 1) {
+            const cL = overlay.querySelector(`[data-sb-stack="t2L"] .fg-sb-stack-card[data-sb-card="${stackState.t2L}"]`);
+            const cR = overlay.querySelector(`[data-sb-stack="t2R"] .fg-sb-stack-card[data-sb-card="${stackState.t2R}"]`);
+            return (cL && cL.getAttribute('data-sb-kind') === kind) || (cR && cR.getAttribute('data-sb-kind') === kind);
+        }
+        if (activeIdx === 2) {
+            const cL = overlay.querySelector(`[data-sb-stack="t3L"] .fg-sb-stack-card[data-sb-card="${stackState.t3L}"]`);
+            const cR = overlay.querySelector(`[data-sb-stack="t3R"] .fg-sb-stack-card[data-sb-card="${stackState.t3R}"]`);
+            return (cL && cL.getAttribute('data-sb-kind') === kind) || (cR && cR.getAttribute('data-sb-kind') === kind);
+        }
+        return false;
     }
 
     function setView(idx) {
@@ -21296,23 +21640,482 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             p.classList.toggle('is-right', pi > activeIdx);
         });
         overlay.querySelectorAll('[data-sb-view]').forEach(d => d.classList.toggle('active', Number(d.getAttribute('data-sb-view')) === activeIdx));
+        overlay.setAttribute('data-sb-t7-on', activeIdx === 6 ? '1' : '0');
+        syncAnalogSweepLoop();
+        syncPrideLoop();
+        syncUnityLoop();
     }
 
     function initSquircleTicks() {
-        const g = document.getElementById('fgSbSquircleTicks');
-        if (!g || g.childNodes.length) return;
-        for (let i = 0; i < 60; i++) {
-            const a = (i * 6 - 90) * Math.PI / 180, isHr = i % 5 === 0;
-            const dx = Math.cos(a), dy = Math.sin(a);
-            const scale = 1 / Math.pow(Math.pow(Math.abs(dx), 3.6) + Math.pow(Math.abs(dy), 3.6), 1 / 3.6);
-            const rOut = Math.min(93 * scale, 114), rIn = rOut - (isHr ? 18 : 8.5);
-            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            line.setAttribute('x1', 110 + dx * rIn); line.setAttribute('y1', 110 + dy * rIn);
-            line.setAttribute('x2', 110 + dx * rOut); line.setAttribute('y2', 110 + dy * rOut);
-            line.setAttribute('stroke', isHr ? '#f5f5f7' : 'rgba(255,255,255,0.42)');
-            line.setAttribute('stroke-width', isHr ? '3.4' : '1.6'); line.setAttribute('stroke-linecap', 'round');
-            g.appendChild(line);
+        const groups = overlay.querySelectorAll('.fg-sb-sq-ticks');
+        groups.forEach(g => {
+            if (g.childNodes.length) return;
+            const cx = 110, cy = 110, S = 104, rc = 14;
+            for (let i = 0; i < 60; i++) {
+                const a = (i * 6 - 90) * Math.PI / 180;
+                const isHr = i % 5 === 0;
+                const isCardinal = i % 15 === 0;
+                const dx = Math.cos(a), dy = Math.sin(a);
+                const adx = Math.abs(dx), ady = Math.abs(dy);
+                let rOut = S / Math.max(adx, ady);
+                const px = adx * rOut, py = ady * rOut;
+                const inner = S - rc;
+                if (px > inner && py > inner) {
+                    const bx = adx * inner + ady * inner;
+                    const disc = Math.max(0, bx * bx - (2 * inner * inner - rc * rc));
+                    rOut = bx + Math.sqrt(disc);
+                }
+                const rIn = isCardinal ? (rOut - 22) : (isHr ? 74 : (rOut - 10));
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', (cx + dx * rIn).toFixed(2));
+                line.setAttribute('y1', (cy + dy * rIn).toFixed(2));
+                line.setAttribute('x2', (cx + dx * rOut).toFixed(2));
+                line.setAttribute('y2', (cy + dy * rOut).toFixed(2));
+                line.setAttribute('stroke', isHr ? '#ffffff' : 'rgba(255,255,255,0.44)');
+                line.setAttribute('stroke-width', isHr ? '2.2' : '1.25');
+                line.setAttribute('stroke-linecap', 'round');
+                g.appendChild(line);
+            }
+        });
+    }
+
+    let analogRafId = null;
+    function updateAnalogHandsNow() {
+        const now = new Date();
+        const ms = now.getMilliseconds();
+        const s = now.getSeconds() + ms / 1000;
+        const m = now.getMinutes() + s / 60;
+        const hr12 = (now.getHours() % 12) + m / 60;
+        const sRot = `rotate(${(s * 6).toFixed(3)} 110 110)`;
+        const mRot = `rotate(${(m * 6).toFixed(3)} 110 110)`;
+        const hRot = `rotate(${(hr12 * 30).toFixed(3)} 110 110)`;
+        overlay.querySelectorAll('[data-sb-hand="sec"]').forEach(el => el.setAttribute('transform', sRot));
+        overlay.querySelectorAll('[data-sb-hand="min"]').forEach(el => el.setAttribute('transform', mRot));
+        overlay.querySelectorAll('[data-sb-hand="hr"]').forEach(el => el.setAttribute('transform', hRot));
+        const t7s = document.getElementById('fgSbT7SecHand');
+        const t7m = document.getElementById('fgSbT7MinHand');
+        const t7h = document.getElementById('fgSbT7HourHand');
+        if (t7s) t7s.setAttribute('transform', `rotate(${(s * 6).toFixed(3)} 422 195)`);
+        if (t7m) t7m.setAttribute('transform', `rotate(${(m * 6).toFixed(3)} 422 195)`);
+        if (t7h) t7h.setAttribute('transform', `rotate(${(hr12 * 30).toFixed(3)} 422 195)`);
+        // Classic Mouse arm hands (pivot centered at shoulder ball 45% 94.8%)
+        const mDeg = m * 6;
+        const hDeg = hr12 * 30;
+        overlay.querySelectorAll('[data-sb-mouse-hand="min"]').forEach(el => {
+            el.style.transform = `translate(-45%, -94.8%) rotate(${mDeg.toFixed(2)}deg)`;
+        });
+        overlay.querySelectorAll('[data-sb-mouse-hand="hr"]').forEach(el => {
+            el.style.transform = `translate(-45%, -94.8%) rotate(${hDeg.toFixed(2)}deg)`;
+        });
+    }
+    function initMouseDialNums() {
+        overlay.querySelectorAll('[data-sb-fill="mouseNums"]').forEach(box => {
+            if (box.childNodes.length) return;
+            let html = '';
+            for (let n = 1; n <= 12; n++) {
+                const a = (n * 30 - 90) * Math.PI / 180;
+                const x = 50 + Math.cos(a) * 41;
+                const y = 49 + Math.sin(a) * 41;
+                html += `<span style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;">${n}</span>`;
+            }
+            box.innerHTML = html;
+        });
+    }
+    function syncAnalogSweepLoop() {
+        const shouldRun = overlay.classList.contains('open') && (activeIdx === 6 || isStackCardVisible('analog') || isStackCardVisible('mouse'));
+        if (shouldRun && analogRafId === null) {
+            const loop = () => {
+                if (!overlay.classList.contains('open') || (activeIdx !== 6 && !isStackCardVisible('analog') && !isStackCardVisible('mouse'))) {
+                    analogRafId = null;
+                    return;
+                }
+                updateAnalogHandsNow();
+                analogRafId = requestAnimationFrame(loop);
+            };
+            analogRafId = requestAnimationFrame(loop);
+        } else if (!shouldRun && analogRafId !== null) {
+            cancelAnimationFrame(analogRafId);
+            analogRafId = null;
         }
+    }
+
+    // Live animated Apple Watch Pride Radiance (multi-layer blown-glass iridescent rainbow tubes on HTML5 Canvas)
+    const PRIDE_SPECS = [
+        ['#ff1a6e', '#ff5e00', '#ffc800', '#00df6b', '#00bfff', '#4a3aff', '#d400ff'],
+        ['#ff1f7a', '#d400ff', '#4a3aff', '#00bfff', '#00df6b', '#ffc800', '#ff5e00'],
+        ['#ffc800', '#00df6b', '#00bfff', '#4a3aff', '#d400ff', '#ff1a6e', '#ff5e00'],
+        ['#00bfff', '#4a3aff', '#ff1a6e', '#ff5e00', '#ffc800', '#00df6b', '#00bfff']
+    ];
+    function makeIridescentGrad(ctx, cx, cy, r, angle, stops) {
+        const x1 = cx + Math.cos(angle) * r, y1 = cy + Math.sin(angle) * r;
+        const x2 = cx - Math.cos(angle) * r, y2 = cy - Math.sin(angle) * r;
+        const g = ctx.createLinearGradient(x1, y1, x2, y2);
+        const n = stops.length - 1;
+        for (let i = 0; i <= n; i++) g.addColorStop(i / n, stops[i]);
+        return g;
+    }
+    function drawPrideCanvas(canvas, tsSec) {
+        if (!canvas) return;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const size = 280;
+        if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, size, size);
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const glyphs = [
+            { ch: hh[0], x: size * 0.32, y: size * 0.305, glow: ['rgba(255,40,80,0.26)', 'rgba(255,140,0,0.12)'], baseA: -0.5 },
+            { ch: hh[1], x: size * 0.68, y: size * 0.305, glow: ['rgba(215,35,230,0.26)', 'rgba(255,45,105,0.12)'], baseA: 1.0 },
+            { ch: mm[0], x: size * 0.32, y: size * 0.695, glow: ['rgba(30,220,120,0.22)', 'rgba(0,180,255,0.14)'], baseA: 2.2 },
+            { ch: mm[1], x: size * 0.68, y: size * 0.695, glow: ['rgba(255,120,10,0.26)', 'rgba(0,160,255,0.13)'], baseA: -1.8 }
+        ];
+
+        // Layer 1: Deep volumetric colored smoke plumes behind each glass numeral
+        ctx.globalCompositeOperation = 'screen';
+        glyphs.forEach((g, gi) => {
+            const pulse = 1 + 0.06 * Math.sin(tsSec * 0.7 + gi * 1.6);
+            const rg = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, size * 0.34 * pulse);
+            rg.addColorStop(0, g.glow[0]);
+            rg.addColorStop(0.5, g.glow[1]);
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, size * 0.34 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        ctx.font = '600 124px "SF Pro Rounded", "Nunito", "Arial Rounded MT Bold", -apple-system, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        // Use 'screen' for lush jewel-toned glass ribbons without white blowout!
+        glyphs.forEach((g, gi) => {
+            const stops = PRIDE_SPECS[gi];
+            const driftA = g.baseA + tsSec * 0.14;
+
+            // Layer 2: Soft translucent colored glass aura
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            ctx.translate(g.x, g.y);
+            ctx.strokeStyle = makeIridescentGrad(ctx, 0, 0, 62, driftA, stops);
+            ctx.globalAlpha = 0.14;
+            ctx.lineWidth = 22;
+            ctx.strokeText(g.ch, 0, 0);
+            ctx.globalAlpha = 0.16;
+            ctx.lineWidth = 13;
+            ctx.strokeText(g.ch, 0, 0);
+            ctx.restore();
+
+            // Layer 3: 11 distinct wide-spread chromatic silk ribbons (rich saturated hues)
+            for (let ri = 0; ri < 11; ri++) {
+                const ph = ri * 0.61 + gi * 1.37;
+                const sp = 0.38 + (ri % 4) * 0.09;
+                const ox = Math.sin(tsSec * sp + ph) * (3.2 + (ri % 3) * 2.1);
+                const oy = Math.cos(tsSec * (sp * 0.85) + ph * 1.2) * (2.8 + ((ri + 1) % 3) * 1.9);
+                const rot = Math.sin(tsSec * 0.30 + ph) * 0.052 * (ri % 2 === 0 ? 1 : -1);
+                const sc = 0.90 + (ri / 10) * 0.18 + Math.sin(tsSec * 0.45 + ph) * 0.012;
+                const gradA = driftA + ri * 0.66;
+                const rGrad = makeIridescentGrad(ctx, 0, 0, 58, gradA, stops);
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.translate(g.x + ox, g.y + oy);
+                ctx.rotate(rot);
+                ctx.scale(sc, sc);
+                ctx.strokeStyle = rGrad;
+                // Wide delicate ribbon mist
+                ctx.globalAlpha = 0.13;
+                ctx.lineWidth = 4.6;
+                ctx.strokeText(g.ch, 0, 0);
+                // Crisp razor-fine jewel-colored filament
+                ctx.globalAlpha = ri % 2 === 0 ? 0.48 : 0.34;
+                ctx.lineWidth = 1.25;
+                ctx.strokeText(g.ch, 0, 0);
+                ctx.restore();
+            }
+
+            // Layer 4: Delicate blown-glass specular rim highlights (only sharp thin glints)
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const glintOffsets = [
+                { x: -2.0, y: -2.2, a: 0.24, w: 0.9, sc: 1.028 },
+                { x: 1.9, y: 2.0, a: 0.18, w: 0.85, sc: 0.968 }
+            ];
+            glintOffsets.forEach(gl => {
+                ctx.save();
+                ctx.translate(g.x + gl.x, g.y + gl.y);
+                ctx.scale(gl.sc, gl.sc);
+                ctx.strokeStyle = makeIridescentGrad(ctx, 0, 0, 60, driftA + 1.1, ['#ffffff', stops[2], stops[0], stops[4], '#ffffff']);
+                ctx.globalAlpha = gl.a;
+                ctx.lineWidth = gl.w;
+                ctx.strokeText(g.ch, 0, 0);
+                ctx.restore();
+            });
+            ctx.restore();
+        });
+        ctx.restore();
+    }
+    function syncPrideLoop() {
+        const shouldRun = isStackCardVisible('pride');
+        if (shouldRun && prideRafId === null) {
+            const loop = (ts) => {
+                if (!isStackCardVisible('pride')) {
+                    prideRafId = null;
+                    return;
+                }
+                const tSec = (ts || performance.now()) / 1000;
+                overlay.querySelectorAll('.fg-sb-pride-canvas').forEach(cv => {
+                    if (cv.closest('.fg-sb-stack-card.is-active') && cv.closest('.fg-sb-view.active')) {
+                        drawPrideCanvas(cv, tSec);
+                    }
+                });
+                prideRafId = requestAnimationFrame(loop);
+            };
+            prideRafId = requestAnimationFrame(loop);
+        } else if (!shouldRun && prideRafId !== null) {
+            cancelAnimationFrame(prideRafId);
+            prideRafId = null;
+        }
+    }
+
+    // Authentic Apple Watch Unity Lights — fixed emerald green & crimson red volumetric WebGL shader + yellow second hand
+    let unityRafId = null, unityGl = null, unityProg = null, unityUniforms = null, unityTried = false;
+    function initUnityGL(canvas) {
+        if (unityTried) return Boolean(unityGl);
+        unityTried = true;
+        const gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: false });
+        if (!gl) return false;
+        const vsSrc = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
+        const fsSrc = `
+            precision highp float;
+            uniform vec2 uRes;
+            uniform float uHrAng;
+            uniform float uMinAng;
+            uniform float uSecAng;
+
+            float sdSegment(vec2 p, vec2 a, vec2 b) {
+                vec2 pa = p - a, ba = b - a;
+                float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+                return length(pa - ba * h);
+            }
+            // Volumetric light emitted from the glowing face of a hand segment with crisp cast shadow
+            float handPlume(vec2 p, float ang, float len, float sideSign) {
+                vec2 d = vec2(sin(ang), cos(ang));
+                vec2 n = vec2(-d.y, d.x) * sideSign;
+                float along = dot(p, d);
+                float perp = dot(p, n);
+                float clamped = clamp(along, 0.04, len);
+                float distToSeg = length(p - d * clamped);
+                // Smooth radial-soft penumbra wrapping around the rounded tip (no harsh straight cutoff)
+                float front = smoothstep(-0.024, 0.026, perp);
+                float tipWrap = exp(-max(0.0, along - len) * 5.2);
+                float baseWrap = smoothstep(-0.18, 0.04, along);
+                // Tighter luminous core hugging the full hand blade, plus softer broad atmospheric plume
+                float core = exp(-distToSeg * 32.0) * smoothstep(-0.008, 0.008, perp) * smoothstep(len + 0.022, len - 0.012, along) * smoothstep(0.02, 0.06, along);
+                float spread = exp(-max(0.0, perp) * 3.0) * tipWrap * baseWrap;
+                float broad = front * spread * 0.80;
+                float halo = (0.35 + 0.65 * front) * exp(-distToSeg * 8.6) * baseWrap * 0.90;
+                return broad + halo * 0.72 + core * 1.48;
+            }
+            float handCore(vec2 p, float ang, float len, float side) {
+                vec2 d = vec2(sin(ang), cos(ang));
+                vec2 n = vec2(-d.y, d.x) * side;
+                float along = dot(p, d);
+                float perp = dot(p, n);
+                float clamped = clamp(along, 0.04, len);
+                float distToSeg = length(p - d * clamped);
+                float front = smoothstep(-0.014, 0.018, perp);
+                float baseWrap = smoothstep(-0.08, 0.04, along);
+                float tightHalo = front * exp(-distToSeg * 16.0) * baseWrap * 0.90;
+                float core = exp(-distToSeg * 34.0) * smoothstep(-0.007, 0.007, perp) * smoothstep(len + 0.018, len - 0.012, along) * smoothstep(0.02, 0.055, along);
+                return tightHalo * 0.62 + core * 1.55;
+            }
+            float hash12(vec2 p) {
+                vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+                p3 += dot(p3, p3.yzx + 33.33);
+                return fract((p3.x + p3.y) * p3.z);
+            }
+            void main() {
+                vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+                vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / (0.5 * uRes);
+
+                // Safe proportions so hands & their glow NEVER clip the canvas edges at 12 or 6 o'clock
+                float hrLen = 0.275;
+                float minLen = 0.375;
+
+                // Determine outward light normal for each hand
+                vec2 hN = vec2(-cos(uHrAng), sin(uHrAng));
+                float hSide = hN.y >= -0.15 ? 1.0 : -1.0;
+                vec2 mN = vec2(-cos(uMinAng), sin(uMinAng));
+                float mSide = mN.y >= -0.15 ? 1.0 : -1.0;
+
+                // Separate broad atmospheric plume from tight blade-hugging glow so tips stay vivid while outer smoke melts smoothly to pure #000000
+                float plumeFade = pow(1.0 - smoothstep(0.14, 0.488, length(p * vec2(0.64, 1.0))), 1.45);
+                float edgeFade = (1.0 - smoothstep(0.76, 0.98, abs(uv.x))) * (1.0 - smoothstep(0.76, 0.98, abs(uv.y)));
+
+                float gPlume = handPlume(p, uHrAng, hrLen, hSide) * plumeFade;
+                float rPlume = handPlume(p, uMinAng, minLen, mSide) * plumeFade;
+                float gCore = handCore(p, uHrAng, hrLen, hSide);
+                float rCore = handCore(p, uMinAng, minLen, mSide);
+
+                // Fixed authentic Unity Lights colors (emerald green & crimson red) without blowing out to flat white
+                float gTotal = gPlume * 0.90 + gCore * 0.34;
+                float rTotal = rPlume * 0.90 + rCore * 0.34;
+                vec3 greenCol = vec3(0.08, 0.78, 0.24) * gTotal + vec3(0.55, 1.0, 0.65) * pow(clamp(gTotal, 0.0, 2.0), 3.2) * 0.16;
+                vec3 redCol   = vec3(0.94, 0.14, 0.10) * rTotal + vec3(1.0, 0.68, 0.62) * pow(clamp(rTotal, 0.0, 2.0), 3.2) * 0.18;
+
+                // Faint opposite ambient bounce on underside for depth
+                vec3 backG = vec3(0.03, 0.20, 0.07) * handPlume(p, uHrAng, hrLen, -hSide) * 0.20 * plumeFade;
+                vec3 backR = vec3(0.22, 0.03, 0.03) * handPlume(p, uMinAng, minLen, -mSide) * 0.20 * plumeFade;
+
+                // Additive light mix (natural golden-amber where green and red meet), guaranteed 0.0 at every bezel edge
+                vec3 col = (greenCol + redCol + backG + backR) * edgeFade;
+
+                // Matte black hand blade silhouettes cutting cleanly through their own volumetric light
+                float hStem = 1.0 - smoothstep(0.009, 0.013, sdSegment(p, vec2(0.0), vec2(sin(uHrAng), cos(uHrAng)) * 0.08));
+                float hBlade = 1.0 - smoothstep(0.021, 0.026, sdSegment(p, vec2(sin(uHrAng), cos(uHrAng)) * 0.078, vec2(sin(uHrAng), cos(uHrAng)) * hrLen));
+                float mStem = 1.0 - smoothstep(0.008, 0.012, sdSegment(p, vec2(0.0), vec2(sin(uMinAng), cos(uMinAng)) * 0.08));
+                float mBlade = 1.0 - smoothstep(0.018, 0.023, sdSegment(p, vec2(sin(uMinAng), cos(uMinAng)) * 0.078, vec2(sin(uMinAng), cos(uMinAng)) * minLen));
+                float handMask = max(max(hStem, hBlade), max(mStem, mBlade));
+                col = mix(col, vec3(0.0), handMask);
+
+                // Subtle organic analog film grain scaled by light intensity (keeps edges pure #000000)
+                float grain = (hash12(gl_FragCoord.xy) - 0.5) * 0.032;
+                col = max(vec3(0.0), col + grain * smoothstep(0.015, 0.16, length(col)));
+
+                // Crisp sleek yellow sweeping second hand & hollow yellow pivot ring
+                vec2 sDir = vec2(sin(uSecAng), cos(uSecAng));
+                float sLine = 1.0 - smoothstep(0.0030, 0.0048, sdSegment(p, -sDir * 0.048, sDir * 0.415));
+                float pivotOuter = (1.0 - smoothstep(0.020, 0.024, length(p))) * smoothstep(0.009, 0.013, length(p));
+                float pivotHole = 1.0 - smoothstep(0.008, 0.011, length(p));
+                vec3 yellow = vec3(1.0, 0.88, 0.08);
+                col = mix(col, vec3(0.0), pivotHole);
+                col = mix(col, yellow, max(sLine, pivotOuter));
+
+                // Tone-map highlights smoothly without clipping ugly flat patches
+                col = col / (1.0 + col * 0.34);
+                gl_FragColor = vec4(col, 1.0);
+            }
+        `;
+        const mk = (type, src) => {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+        };
+        const vs = mk(gl.VERTEX_SHADER, vsSrc), fs = mk(gl.FRAGMENT_SHADER, fsSrc);
+        if (!vs || !fs) return false;
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        unityGl = gl;
+        unityProg = prog;
+        unityUniforms = {
+            res: gl.getUniformLocation(prog, 'uRes'),
+            hr: gl.getUniformLocation(prog, 'uHrAng'),
+            min: gl.getUniformLocation(prog, 'uMinAng'),
+            sec: gl.getUniformLocation(prog, 'uSecAng')
+        };
+        return true;
+    }
+    function drawUnityFrame() {
+        const canvas = document.getElementById('fgSbUnityCanvas');
+        if (!canvas || !initUnityGL(canvas)) return;
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        const now = new Date();
+        const s = now.getSeconds() + now.getMilliseconds() / 1000;
+        const m = now.getMinutes() + s / 60;
+        const hr = (now.getHours() % 12) + m / 60;
+        unityGl.viewport(0, 0, w, h);
+        unityGl.useProgram(unityProg);
+        unityGl.uniform2f(unityUniforms.res, w, h);
+        unityGl.uniform1f(unityUniforms.hr, hr * Math.PI / 6);
+        unityGl.uniform1f(unityUniforms.min, m * Math.PI / 30);
+        unityGl.uniform1f(unityUniforms.sec, s * Math.PI / 30);
+        unityGl.drawArrays(unityGl.TRIANGLE_STRIP, 0, 4);
+    }
+    function syncUnityLoop() {
+        const shouldRun = overlay.classList.contains('open') && activeIdx === 8;
+        if (shouldRun && unityRafId === null) {
+            const loop = () => {
+                if (!overlay.classList.contains('open') || activeIdx !== 8) {
+                    unityRafId = null;
+                    return;
+                }
+                drawUnityFrame();
+                unityRafId = requestAnimationFrame(loop);
+            };
+            unityRafId = requestAnimationFrame(loop);
+        } else if (!shouldRun && unityRafId !== null) {
+            cancelAnimationFrame(unityRafId);
+            unityRafId = null;
+        }
+    }
+
+    function renderStandbyMonthCal(now) {
+        const jp = (typeof getPersianParts === 'function') ? getPersianParts(now) : null;
+        if (!jp) return;
+        const mKey = `${jp.y}-${jp.m}-${jp.d}`;
+        if (mKey === lastMonthCalKey) return;
+        lastMonthCalKey = mKey;
+
+        const fa = n => (typeof toPersianNum === 'function' ? toPersianNum(n) : String(n));
+        // Find day 1 of current Jalali month
+        const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (jp.d - 1));
+        const startDow = (startDate.getDay() + 1) % 7; // Sat=0 .. Fri=6
+        const cells = [];
+
+        // Previous-month dimmed leading days
+        for (let b = startDow; b > 0; b--) {
+            const pdt = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() - b);
+            const pp = getPersianParts(pdt);
+            cells.push(`<span class="fg-sb-mcal-d is-other">${fa(pp.d)}</span>`);
+        }
+        // Current-month crisp days
+        let endIdx = 0;
+        for (let d = 1; d <= 31; d++) {
+            const dt = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + (d - 1));
+            const p = getPersianParts(dt);
+            if (p.m !== jp.m) break;
+            endIdx = d;
+            cells.push(`<span class="fg-sb-mcal-d${d === jp.d ? ' is-today' : ''}">${fa(d)}</span>`);
+        }
+        // Next-month dimmed trailing days to complete crisp full rows (35 or 42)
+        const totalRows = Math.ceil(cells.length / 7);
+        const totalCells = totalRows * 7;
+        for (let n = 1; cells.length < totalCells; n++) {
+            const ndt = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + (endIdx - 1) + n);
+            const np = getPersianParts(ndt);
+            cells.push(`<span class="fg-sb-mcal-d is-other">${fa(np.d)}</span>`);
+        }
+
+        const wks = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'].map(w => `<span class="fg-sb-mcal-wk">${w}</span>`).join('');
+        const html = `<div class="fg-sb-mcal-bg" aria-hidden="true">${fa(jp.d)}</div><div class="fg-sb-mcal-grid">${wks}${cells.join('')}</div>`;
+        overlay.querySelectorAll('[data-sb-fill="mcal"]').forEach(el => { el.innerHTML = html; });
     }
 
     // English Apple Weather descriptions
@@ -21335,12 +22138,30 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const iEl = document.getElementById('fgSbWeatherIcon');
         const dEl = document.getElementById('fgSbWeatherDesc');
         const hlEl = document.getElementById('fgSbWeatherHL');
-        if (tEl) tEl.innerHTML = `${tempRounded}<span style="font-size:0.92em;font-weight:600;vertical-align:baseline;">°</span>`;
+        const tempHtml = `${tempRounded}<span style="font-size:0.92em;font-weight:600;vertical-align:baseline;">°</span>`;
+        overlay.querySelectorAll('[data-sb-fill="wTemp"]').forEach(el => { el.innerHTML = tempHtml; });
+        overlay.querySelectorAll('[data-sb-fill="wIcon"]').forEach(el => { el.innerHTML = meta.icon; });
+        overlay.querySelectorAll('[data-sb-fill="wDesc"]').forEach(el => { el.textContent = meta.txt; });
         if (t5El) t5El.textContent = `${tempRounded}°`;
-        if (iEl) iEl.innerHTML = meta.icon;
-        if (dEl) dEl.textContent = meta.txt;
+        const t7t = document.getElementById('fgSbT7WTemp');
+        const t7i = document.getElementById('fgSbT7WIcon');
+        if (t7t) t7t.textContent = `${tempRounded}°`;
+        if (t7i) {
+            const c = Number(w.code) || 0;
+            const iconG = c === 0
+                ? (w.isDay
+                    ? '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g>'
+                    : '<g fill="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></g>')
+                : (c >= 71 && c <= 77
+                    ? '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M12 2v20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></g>'
+                    : (c >= 51 && c <= 99
+                        ? '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></g>'
+                        : '<g fill="currentColor"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></g>'));
+            t7i.innerHTML = iconG;
+        }
         if (hlEl && typeof w.hi === 'number' && typeof w.lo === 'number') {
-            hlEl.textContent = `H:${Math.round(w.hi)}°  L:${Math.round(w.lo)}°`;
+            const hlTxt = `H:${Math.round(w.hi)}°  L:${Math.round(w.lo)}°`;
+            overlay.querySelectorAll('[data-sb-fill="wHL"]').forEach(el => { el.textContent = hlTxt; });
         }
     }
     async function fetchWithTimeout(url, ms) {
@@ -21462,9 +22283,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const bucket = Math.round(Math.max(0.05, Math.min(1, ratio)) * 20);
         if (!force && bucket === lastStageBucket) return;
         lastStageBucket = bucket;
-        const h1 = document.getElementById('fgStandbyTreeHost'), h3 = document.getElementById('fgStandbyTreeHostRing');
+        const h1 = document.getElementById('fgStandbyTreeHost');
         if (h1) h1.innerHTML = buildVolumetricTreeSVG(ratio, 'sbA');
-        if (h3) h3.innerHTML = buildVolumetricTreeSVG(ratio, 'sbR');
+        overlay.querySelectorAll('[data-sb-fill="treeHost"]').forEach((el, idx) => {
+            el.innerHTML = buildVolumetricTreeSVG(ratio, 'sbR' + idx);
+        });
     }
 
     const isMobileLandscape = () => window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches;
@@ -21506,10 +22329,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const land = isMobileLandscape();
         if (!land) dismissedThisLandscape = false;
         const shouldShow = (manualForced || (land && isStrictGuardOn() && !dismissedThisLandscape)) && isSessionActive();
-        if (!shouldShow) { overlay.classList.remove('open'); return; }
+        if (!shouldShow) { overlay.classList.remove('open'); syncAnalogSweepLoop(); syncPrideLoop(); syncUnityLoop(); return; }
         if (!overlay.classList.contains('open')) { overlay.classList.add('open'); flashControls(); refreshYazdWeather(false); }
         applyEffectiveTheme();
         initSquircleTicks();
+        initMouseDialNums();
+        applyAllStacks();
+        syncAnalogSweepLoop();
+        syncPrideLoop();
+        syncUnityLoop();
 
         burnInTick += 1;
         if (burnInTick % 30 === 0) {
@@ -21521,28 +22349,28 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         // Centered Persian (شمسی) Apple Day Tile (Tab 2) + Tab 5 header date
         const wkShort = now.toLocaleDateString('en-US', { weekday: 'short' });
         const dNum = now.getDate();
-        const dw = document.getElementById('fgSbDayWeekday'), dm = document.getElementById('fgSbDayMonth'), dn = document.getElementById('fgSbDayBigNum');
-        if (dw) dw.textContent = now.toLocaleDateString('fa-IR-u-ca-persian', { weekday: 'long' });
-        if (dm) dm.textContent = now.toLocaleDateString('fa-IR-u-ca-persian', { month: 'long' });
-        if (dn) {
-            const jDay = typeof getPersianParts === 'function' ? getPersianParts(now).d : dNum;
-            dn.textContent = typeof toPersianNum === 'function' ? toPersianNum(jDay) : String(jDay);
-        }
+        const wkLong = now.toLocaleDateString('fa-IR-u-ca-persian', { weekday: 'long' });
+        const moLong = now.toLocaleDateString('fa-IR-u-ca-persian', { month: 'long' });
+        const jDay = typeof getPersianParts === 'function' ? getPersianParts(now).d : dNum;
+        const jDayStr = typeof toPersianNum === 'function' ? toPersianNum(jDay) : String(jDay);
+        overlay.querySelectorAll('[data-sb-fill="dayWk"]').forEach(el => { el.textContent = wkLong; });
+        overlay.querySelectorAll('[data-sb-fill="dayMo"]').forEach(el => { el.textContent = moLong; });
+        overlay.querySelectorAll('[data-sb-fill="dayNum"]').forEach(el => { el.textContent = jDayStr; });
+        renderStandbyMonthCal(now);
         const t5d = document.getElementById('fgSbT5Day'), t5n = document.getElementById('fgSbT5Num');
         if (t5d) t5d.textContent = wkShort.toUpperCase();
         if (t5n) t5n.textContent = String(dNum);
 
-        // Analog hands (Tab 2) + Full-screen bubbly clock (Tab 6)
-        const s = now.getSeconds(), m = now.getMinutes(), hr12 = now.getHours() % 12;
-        const sh = document.getElementById('fgSbSecHand'), mh = document.getElementById('fgSbMinHand'), hh = document.getElementById('fgSbHourHand');
-        if (sh) sh.setAttribute('transform', `rotate(${s * 6} 110 110)`);
-        if (mh) mh.setAttribute('transform', `rotate(${m * 6 + s * 0.1} 110 110)`);
-        if (hh) hh.setAttribute('transform', `rotate(${hr12 * 30 + m * 0.5} 110 110)`);
+        // Analog hands (Tab 2 smooth sweep via rAF) + Full-screen bubbly clock (Tab 6)
+        const m = now.getMinutes(), hr12 = now.getHours() % 12;
+        updateAnalogHandsNow();
         const mmStr = String(m).padStart(2, '0');
         const bh = document.getElementById('fgSbBubH'), bm1 = document.getElementById('fgSbBubM1'), bm2 = document.getElementById('fgSbBubM2');
         if (bh) bh.textContent = String(hr12 || 12);
         if (bm1) bm1.textContent = mmStr[0];
         if (bm2) bm2.textContent = mmStr[1];
+        const bfTimeTxt = String(now.getHours()).padStart(2, '0') + ':' + mmStr;
+        overlay.querySelectorAll('[data-sb-fill="bfTime"]').forEach(el => { el.textContent = bfTimeTxt; });
 
         const flowOn = isFlowActive();
         overlay.classList.toggle('is-flow', flowOn);
@@ -21585,39 +22413,12 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const tt = document.getElementById('fgSbTaskTitle'); if (tt) tt.textContent = taskTitle;
         const ps = document.getElementById('fgSbPtsStat'); if (ps) ps.textContent = livePts;
         const pf = document.getElementById('fgSbProgressFill'); if (pf) pf.style.width = pct + '%';
-        const rc = document.getElementById('fgSbRingCircle'); if (rc) rc.setAttribute('stroke-dashoffset', String(Math.round(603 * (1 - pct / 100))));
+        const dashOff = String(Math.round(603 * (1 - pct / 100)));
+        overlay.querySelectorAll('[data-sb-fill="ring"]').forEach(el => el.setAttribute('stroke-dashoffset', dashOff));
 
-        // Tab 7: Solar Dial ticks & gliding orb (quadratic Bezier P0=(80,186) P1=(320,-54) P2=(560,186))
-        const stg = document.getElementById('fgSbSolarTicks');
-        if (stg && !stg.childNodes.length) {
-            for (let i = 0; i <= 24; i++) {
-                const tx = 80 + (480 * i / 24);
-                const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                ln.setAttribute('x1', tx); ln.setAttribute('x2', tx);
-                ln.setAttribute('y1', i % 6 === 0 ? 180 : 183); ln.setAttribute('y2', i % 6 === 0 ? 192 : 189);
-                stg.appendChild(ln);
-            }
-        }
-        const tSol = Math.max(0, Math.min(1, ratio));
-        const bx = (1 - tSol) * (1 - tSol) * 80 + 2 * (1 - tSol) * tSol * 320 + tSol * tSol * 560;
-        const by = (1 - tSol) * (1 - tSol) * 186 + 2 * (1 - tSol) * tSol * (-54) + tSol * tSol * 186;
-        const orb = document.getElementById('fgSbSolarOrb');
-        const arcFill = document.getElementById('fgSbSolarArcFill');
-        const dropLn = document.getElementById('fgSbSolarDrop');
-        const solTime = document.getElementById('fgSbSolarTime');
-        const solTask = document.getElementById('fgSbSolarTask');
-        const solS = document.getElementById('fgSbSolarStart');
-        const solE = document.getElementById('fgSbSolarEnd');
-        if (orb) orb.setAttribute('transform', `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
-        if (dropLn) { dropLn.setAttribute('x1', bx.toFixed(1)); dropLn.setAttribute('x2', bx.toFixed(1)); dropLn.setAttribute('y1', by.toFixed(1)); dropLn.setAttribute('y2', '186'); }
-        if (arcFill) arcFill.setAttribute('stroke-dashoffset', String(Math.round(551 * (1 - tSol))));
-        if (solTime) solTime.textContent = timeText;
-        if (solTask) solTask.textContent = taskTitle;
-        if (solS && typeof state !== 'undefined' && state.sessionStartedMs) {
-            const sd = new Date(state.sessionStartedMs);
-            solS.textContent = String(sd.getHours()).padStart(2, '0') + ':' + String(sd.getMinutes()).padStart(2, '0');
-        }
-        if (solE) solE.textContent = flowOn ? 'FLOW' : fmtEndTime(remSec);
+        // Tab 7: Session end-time complication (weather updates via paintWeather)
+        const t7e = document.getElementById('fgSbT7EndTime');
+        if (t7e) t7e.textContent = flowOn ? 'FLOW' : fmtEndTime(remSec);
 
         // Tab 8: World clock map (Yazd, Iran)
         const t8c = document.getElementById('fgSbT8Clock');
@@ -21630,12 +22431,59 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         updateActivityRings();
     }
 
-    let touchStartX = null;
-    overlay.addEventListener('touchstart', e => { if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX; }, { passive: true });
+    let touchStartX = null, touchStartY = null, touchStackKey = null, touchDragCard = null, touchPeeking = false;
+    function resetTouchDrag() {
+        if (touchDragCard) {
+            touchDragCard.style.transition = '';
+            touchDragCard.style.transform = '';
+            touchDragCard = null;
+        }
+        touchStartX = null;
+        touchStartY = null;
+        touchStackKey = null;
+        touchPeeking = false;
+    }
+    overlay.addEventListener('touchstart', e => {
+        if (!e.touches || !e.touches[0]) return;
+        resetTouchDrag();
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        const stEl = e.target && e.target.closest ? e.target.closest('[data-sb-stack]') : null;
+        touchStackKey = (stEl && (activeIdx === 1 || activeIdx === 2)) ? stEl.getAttribute('data-sb-stack') : null;
+        if (touchStackKey && stEl) {
+            touchDragCard = stEl.querySelector('.fg-sb-stack-card.is-active');
+        }
+    }, { passive: true });
+    overlay.addEventListener('touchmove', e => {
+        if (touchStartX == null || touchStartY == null || !touchStackKey || !touchDragCard || !e.touches || !e.touches[0]) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+            if (!touchPeeking) { touchPeeking = true; peekStackDots(touchStackKey); }
+            const clampedY = Math.max(-56, Math.min(56, dy * 0.48));
+            const sc = (1 - Math.min(0.06, Math.abs(dy) / 1400)).toFixed(3);
+            touchDragCard.style.transition = 'none';
+            touchDragCard.style.transform = `translateY(${clampedY.toFixed(1)}px) scale(${sc})`;
+        } else {
+            touchDragCard.style.transition = '';
+            touchDragCard.style.transform = '';
+        }
+    }, { passive: true });
+    overlay.addEventListener('touchcancel', resetTouchDrag, { passive: true });
     overlay.addEventListener('touchend', e => {
-        if (touchStartX == null || !e.changedTouches || !e.changedTouches[0]) return;
-        const dx = e.changedTouches[0].clientX - touchStartX; touchStartX = null;
-        if (Math.abs(dx) > 45) { setView((activeIdx + (dx < 0 ? 1 : -1) + TOTAL_VIEWS) % TOTAL_VIEWS); flashControls(); }
+        if (touchStartX == null || touchStartY == null || !e.changedTouches || !e.changedTouches[0]) { resetTouchDrag(); return; }
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const sk = touchStackKey;
+        resetTouchDrag();
+        if (sk && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 34) {
+            stepStack(sk, dy < 0 ? 1 : -1);
+            return;
+        }
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 42) {
+            setView((activeIdx + (dx < 0 ? 1 : -1) + TOTAL_VIEWS) % TOTAL_VIEWS);
+            flashControls();
+        }
     }, { passive: true });
 
     overlay.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('.fg-sb-controls, .fg-sb-pdots, #fgSbFlowFinishBtn')) return; flashControls(); });
@@ -21647,7 +22495,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     }));
 
     const closeBtn = document.getElementById('fgSbCloseBtn');
-    if (closeBtn) closeBtn.addEventListener('click', () => { manualForced = false; dismissedThisLandscape = true; overlay.classList.remove('open'); });
+    if (closeBtn) closeBtn.addEventListener('click', () => { manualForced = false; dismissedThisLandscape = true; overlay.classList.remove('open'); syncAnalogSweepLoop(); syncPrideLoop(); syncUnityLoop(); });
     const pauseBtn = document.getElementById('fgSbPauseBtn');
     if (pauseBtn) pauseBtn.addEventListener('click', () => {
         const isPaused = typeof state !== 'undefined' && state && (state.isPausedInGrace || state.isWaitingReturnFromBreak);
@@ -21768,7 +22616,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     setInterval(updateStandbyUI, 1000);
 
     window.fgStandbyOpen = function () { manualForced = true; dismissedThisLandscape = false; lastStageBucket = -1; updateStandbyUI(); };
-    window.fgStandbyClose = function () { manualForced = false; dismissedThisLandscape = true; overlay.classList.remove('open'); };
+    window.fgStandbyClose = function () { manualForced = false; dismissedThisLandscape = true; overlay.classList.remove('open'); syncAnalogSweepLoop(); syncPrideLoop(); syncUnityLoop(); };
 })();
 </script>
 <!-- FG-V5 IPHONE STANDBY LANDSCAPE MODE END -->
