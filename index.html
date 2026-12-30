@@ -428,7 +428,7 @@
             animation-play-state: paused !important;
         }
 
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.001s !important;
                 animation-iteration-count: 1 !important;
@@ -1075,7 +1075,7 @@
         .fg-view-enter {
             animation: fgViewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
             .fg-dock-thumb,
             #mobileGlassDock .liquid-dock-btn svg,
             .fg-side-nav-btn svg { transition: none !important; }
@@ -2893,7 +2893,7 @@
         }
 
         /* Reduced motion & reduced transparency */
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
             .fg-p2-sheet,
             .fg-p2-action-pill,
             .fg-p2-btn,
@@ -3199,7 +3199,7 @@
             border-color: rgba(52, 211, 153, 0.35);
         }
 
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
             .fg-p2-cup3d-bubble,
             .fg-p2-cup3d-liquid,
             .fg-p2-deck-card {
@@ -3324,7 +3324,7 @@
             50% { transform: scale(1.35); opacity: 0.5; }
         }
 
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
             .fg-p3-dot-pulse,
             .fg-p3-btn,
             .fg-p3-mood-btn {
@@ -3566,7 +3566,7 @@
             background: var(--fg-reward-soft);
         }
 
-        @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) {
             .fg-p2-reward-item.is-unlocked::after {
                 animation: none !important;
             }
@@ -20674,6 +20674,682 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     }
 })();
 </script>
+
+
+<!-- FG-V5 IPHONE STANDBY LANDSCAPE MODE START -->
+<style id="fgStandbyStyles">
+    @keyframes fgSbEnter {
+        0%   { opacity: 0; transform: scale(0.94); filter: blur(10px); }
+        100% { opacity: 1; transform: scale(1);    filter: blur(0px); }
+    }
+    @keyframes fgSbSway  { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.3deg); } }
+    @keyframes fgSbFloat { 0%, 100% { transform: translateY(0px); opacity: 0.32; } 50% { transform: translateY(-9px); opacity: 0.9; } }
+    @keyframes fgSbColon { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.92); } }
+    #fgStandbyOverlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        background: #000000;
+        color: #f5f5f7;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding:
+            max(12px, env(safe-area-inset-top))
+            max(22px, calc(env(safe-area-inset-right) + 14px))
+            max(14px, calc(env(safe-area-inset-bottom) + 6px))
+            max(22px, calc(env(safe-area-inset-left) + 14px));
+        direction: ltr;
+        font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+        overflow: hidden;
+        --sb-accent: #74d680;
+        --sb-glow: rgba(116, 214, 128, 0.24);
+        --sb-muted: #98a2b3;
+        --sb-surface: rgba(255, 255, 255, 0.05);
+        --sb-border: rgba(255, 255, 255, 0.11);
+    }
+    #fgStandbyOverlay.open { display: flex; animation: fgSbEnter 0.62s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+    #fgStandbyOverlay[data-sb-theme="amber"]  { --sb-accent: #f4c95d; --sb-glow: rgba(244, 201, 93, 0.24); }
+    #fgStandbyOverlay[data-sb-theme="sky"]    { --sb-accent: #5eead4; --sb-glow: rgba(94, 234, 212, 0.22); }
+    #fgStandbyOverlay[data-sb-theme="violet"] { --sb-accent: #c4b5fd; --sb-glow: rgba(196, 181, 253, 0.24); }
+    #fgStandbyOverlay[data-sb-theme="rose"]   { --sb-accent: #fda4af; --sb-glow: rgba(253, 164, 175, 0.22); }
+    #fgStandbyOverlay[data-sb-theme="night"]  {
+        --sb-accent: #ff453a; --sb-glow: rgba(255, 69, 58, 0.16);
+        --sb-muted: rgba(255, 105, 97, 0.72); --sb-surface: rgba(255, 69, 58, 0.09);
+        --sb-border: rgba(255, 69, 58, 0.24); color: #ff6961;
+    }
+    #fgStandbyOverlay.is-flow { --sb-accent: #fbbf24; --sb-glow: rgba(251, 191, 36, 0.28); }
+    #fgStandbyOverlay[data-sb-theme="night"] .fg-sb-tree-svg { filter: sepia(1) hue-rotate(-52deg) saturate(2.5) brightness(0.62); }
+    .fg-sb-fa { font-family: Vazirmatn, system-ui, sans-serif; direction: rtl; }
+    .fg-sb-stage { position: relative; width: 100%; height: 100%; max-width: 980px; transition: transform 2s ease; }
+    .fg-sb-view {
+        position: absolute; inset: 0; display: grid; align-items: center;
+        opacity: 0; pointer-events: none; transform: translateX(30px) scale(0.95); filter: blur(4px);
+        transition: transform 0.48s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.42s cubic-bezier(0.25, 1, 0.5, 1), filter 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+        will-change: transform, opacity;
+    }
+    .fg-sb-view.is-left  { transform: translateX(-30px) scale(0.95); }
+    .fg-sb-view.is-right { transform: translateX(30px) scale(0.95); }
+    .fg-sb-view.active   { opacity: 1; pointer-events: auto; transform: translateX(0px) scale(1); filter: blur(0px); }
+    .fg-sb-time {
+        font-family: -apple-system, 'SF Pro Rounded', 'SF Pro Display', system-ui, sans-serif;
+        font-size: clamp(3.6rem, 24vh, 7.6rem); line-height: 0.92; font-weight: 700;
+        letter-spacing: -0.035em; font-variant-numeric: tabular-nums;
+        color: var(--sb-accent); text-shadow: 0 0 34px var(--sb-glow);
+    }
+    .fg-sb-condensed {
+        font-family: 'SF Pro Display', 'Arial Narrow', 'Roboto Condensed', -apple-system, system-ui, sans-serif;
+        font-weight: 900; font-stretch: condensed; letter-spacing: -0.055em; line-height: 0.85;
+        font-variant-numeric: tabular-nums; color: var(--sb-accent);
+    }
+    .fg-sb-bubbly {
+        font-family: 'SF Pro Rounded', 'Arial Rounded MT Bold', -apple-system, system-ui, sans-serif;
+        font-weight: 900; line-height: 0.82; letter-spacing: -0.06em; font-variant-numeric: tabular-nums;
+    }
+    .fg-sb-colon-dot { animation: fgSbColon 1.6s ease-in-out infinite; }
+    .fg-sb-canopy-sway { transform-box: fill-box; transform-origin: 50% 95%; animation: fgSbSway 5.6s ease-in-out infinite; }
+    .fg-sb-mote { animation: fgSbFloat 4.2s ease-in-out infinite; }
+    .fg-sb-pdots { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 4; }
+    .fg-sb-pdot { width: 5px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); cursor: pointer; transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1); border: none; padding: 0; }
+    .fg-sb-pdot.active { width: 16px; background: var(--sb-accent); }
+    .fg-sb-controls {
+        position: fixed; bottom: max(10px, calc(env(safe-area-inset-bottom) + 6px)); left: max(16px, calc(env(safe-area-inset-left) + 10px));
+        display: flex; align-items: center; gap: 6px; background: rgba(16, 16, 19, 0.65); border: 1px solid var(--sb-border);
+        border-radius: 999px; padding: 4px 8px; backdrop-filter: blur(10px); opacity: 0.28; transition: opacity 0.25s ease; z-index: 4;
+    }
+    #fgStandbyOverlay.controls-bright .fg-sb-controls, .fg-sb-controls:hover, .fg-sb-controls:focus-within { opacity: 1; }
+    .fg-sb-tiny-dot { width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.3); padding: 0; cursor: pointer; transition: transform 0.15s ease; }
+    .fg-sb-tiny-dot.active { transform: scale(1.28); border-color: #fff; }
+    .fg-sb-icon-btn { width: 24px; height: 24px; border-radius: 999px; border: none; background: rgba(255, 255, 255, 0.08); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    #fgSbFlowFinishBtn {
+        display: none; align-self: flex-end; height: 34px; padding: 0 14px; border-radius: 999px; border: none;
+        background: var(--sb-accent); color: #06120d; font-size: 0.78rem; font-weight: 800; align-items: center; gap: 6px; cursor: pointer;
+    }
+    #fgStandbyOverlay.is-flow #fgSbFlowFinishBtn { display: inline-flex; }
+    #fgSbFlowQuickBtn { display: none; background: var(--sb-accent); color: #06120d; }
+    #fgStandbyOverlay.is-flow #fgSbFlowQuickBtn { display: inline-flex; }
+    @media (prefers-reduced-motion: reduce) {
+        .fg-sb-canopy-sway, .fg-sb-mote, .fg-sb-colon-dot { animation: none; }
+        #fgStandbyOverlay.open { animation: none; }
+        .fg-sb-view { transition: opacity 0.2s ease; }
+    }
+</style>
+
+<div id="fgStandbyOverlay" data-sb-theme="emerald" role="dialog" aria-modal="true" aria-label="Focus StandBy">
+    <div class="fg-sb-pdots" role="tablist" aria-label="StandBy views">
+        <button type="button" class="fg-sb-pdot active" data-sb-view="0" aria-label="Digital and tree"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="1" aria-label="Analog clock and day"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="2" aria-label="Tree ring and Yazd weather"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="3" aria-label="Apple Watch activity rings"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="4" aria-label="Elapsed condensed timer"></button>
+        <button type="button" class="fg-sb-pdot" data-sb-view="5" aria-label="Full screen bubbly clock"></button>
+    </div>
+
+    <div id="fgStandbyStage" class="fg-sb-stage">
+        <!-- Tab 1: Digital Countdown + Synced Volumetric Tree -->
+        <div class="fg-sb-view active" data-sb-idx="0" dir="rtl" style="grid-template-columns:1.22fr 0.88fr;gap:clamp(16px,3.5vw,40px);">
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.8vh,14px);min-width:0;">
+                <div class="fg-sb-fa" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(0.75rem,2.2vh,0.92rem);color:var(--sb-muted);font-weight:600;">
+                    <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--sb-surface);border:1px solid var(--sb-border);color:var(--sb-accent);font-weight:700;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22v-7l-2-2"/><path d="M17 8v.8A6 6 0 0 1 13.8 20H10A6.5 6.5 0 0 1 7 8a5 5 0 0 1 10 0Z"/></svg>
+                        <span id="fgSbStatusText">در حال تمرکز</span>
+                    </span>
+                    <span id="fgSbWallClock" dir="ltr" style="font-variant-numeric:tabular-nums;">--:--</span>
+                </div>
+                <div id="fgSbMainTime" class="fg-sb-time" style="direction:ltr;text-align:right;">25:00</div>
+                <div id="fgSbTaskTitle" class="fg-sb-fa" style="font-size:clamp(0.9rem,2.9vh,1.2rem);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">تمرکز آزاد</div>
+                <div style="width:100%;height:7px;border-radius:999px;background:rgba(255,255,255,0.10);overflow:hidden;">
+                    <div id="fgSbProgressFill" style="height:100%;width:0%;border-radius:999px;background:var(--sb-accent);transition:width 0.45s ease;"></div>
+                </div>
+                <div id="fgSbPtsStat" class="fg-sb-fa" style="font-size:clamp(0.72rem,2.2vh,0.88rem);color:var(--sb-muted);"></div>
+                <button type="button" id="fgSbFlowFinishBtn" class="fg-sb-fa">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>توقف و ثبت زمان کل فلو</span>
+                </button>
+            </div>
+            <div id="fgStandbyTreeHost" style="height:100%;max-height:350px;border-radius:28px;background:radial-gradient(circle at 50% 42%, var(--sb-glow), rgba(255,255,255,0.02) 66%, transparent 100%);border:1px solid var(--sb-border);display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden;"></div>
+        </div>
+
+        <!-- Tab 2: Squircle Apple Analog Clock + Centered Apple Day Tile -->
+        <div class="fg-sb-view is-right" data-sb-idx="1" style="grid-template-columns:1fr 1fr;gap:clamp(16px,4vw,42px);">
+            <div style="display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 220 220" style="width:clamp(175px,66vh,260px);height:clamp(175px,66vh,260px);filter:drop-shadow(0 8px 24px rgba(0,0,0,0.65));">
+                    <rect x="6" y="6" width="208" height="208" rx="46" fill="#000000" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+                    <g id="fgSbSquircleTicks"></g>
+                    <g fill="#f5f5f7" font-family="'SF Pro Rounded', -apple-system, 'Arial Rounded MT Bold', system-ui, sans-serif" font-weight="700" font-size="25" text-anchor="middle" dominant-baseline="central">
+                        <text x="110" y="54">12</text>
+                        <text x="168" y="110">3</text>
+                        <text x="110" y="167">6</text>
+                        <text x="52" y="110">9</text>
+                    </g>
+                    <g id="fgSbHourHand">
+                        <line x1="110" y1="110" x2="110" y2="94" stroke="#f5f5f7" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="104.5" y="58" width="11" height="39" rx="5.5" fill="#f5f5f7"/>
+                    </g>
+                    <g id="fgSbMinHand">
+                        <line x1="110" y1="110" x2="110" y2="92" stroke="#f5f5f7" stroke-width="3.4" stroke-linecap="round"/>
+                        <rect x="105.5" y="31" width="9" height="64" rx="4.5" fill="#f5f5f7"/>
+                    </g>
+                    <g id="fgSbSecHand">
+                        <line x1="110" y1="130" x2="110" y2="22" stroke="#ff9f0a" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="110" cy="110" r="6" fill="#ff9f0a"/>
+                        <circle cx="110" cy="110" r="2.2" fill="#000000"/>
+                    </g>
+                </svg>
+            </div>
+            <div class="fg-sb-fa" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                <div style="display:flex;align-items:baseline;justify-content:center;gap:12px;font-size:clamp(1.5rem,5.2vh,2.2rem);font-weight:700;margin-bottom:4px;">
+                    <span id="fgSbDayWeekday" style="color:#ff3b30;">سه‌شنبه</span>
+                    <span id="fgSbDayMonth" style="color:#c7bfd4;">دی</span>
+                </div>
+                <div id="fgSbDayBigNum" style="font-size:clamp(5.2rem,36vh,9.2rem);font-weight:700;line-height:0.88;color:#f5f5f7;text-align:center;">--</div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Synced Tree Ring + English iPhone Weather Widget (Yazd) -->
+        <div class="fg-sb-view is-right" data-sb-idx="2" style="grid-template-columns:0.95fr 1.05fr;gap:clamp(16px,3.5vw,38px);">
+            <div style="position:relative;display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 220 220" style="width:clamp(190px,68vh,275px);height:clamp(190px,68vh,275px);transform:rotate(-90deg);">
+                    <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="8"/>
+                    <circle id="fgSbRingCircle" cx="110" cy="110" r="96" fill="none" stroke="var(--sb-accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603" style="transition:stroke-dashoffset 0.5s ease;filter:drop-shadow(0 0 10px var(--sb-glow));"/>
+                </svg>
+                <div id="fgStandbyTreeHostRing" style="position:absolute;width:72%;height:72%;display:flex;align-items:center;justify-content:center;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:center;gap:3px;padding:10px 16px;text-align:left;">
+                <div style="display:inline-flex;align-items:center;gap:6px;font-size:clamp(1.15rem,4vh,1.45rem);font-weight:700;color:#f5f5f7;">
+                    <span>Yazd</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </div>
+                <div id="fgSbWeatherTemp" style="font-size:clamp(4.4rem,25vh,6.8rem);font-weight:600;line-height:0.94;letter-spacing:-0.035em;color:#f5f5f7;font-variant-numeric:tabular-nums;">--<span style="font-size:0.92em;font-weight:600;vertical-align:baseline;">°</span></div>
+                <div id="fgSbWeatherIcon" style="margin-top:6px;color:#f5f5f7;display:inline-flex;"></div>
+                <div id="fgSbWeatherDesc" style="font-size:clamp(1rem,3.6vh,1.3rem);font-weight:600;color:#f5f5f7;margin-top:2px;">Loading…</div>
+                <div id="fgSbWeatherHL" style="font-size:clamp(0.9rem,3vh,1.15rem);font-weight:500;color:rgba(245,245,247,0.88);font-variant-numeric:tabular-nums;"></div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Apple Watch Activity Rings + Duo Accountability -->
+        <div class="fg-sb-view is-right" data-sb-idx="3" dir="rtl" style="grid-template-columns:1fr 1fr;gap:clamp(16px,3.5vw,38px);">
+            <div style="display:flex;align-items:center;justify-content:center;">
+                <svg viewBox="0 0 220 220" style="width:clamp(185px,68vh,265px);height:clamp(185px,68vh,265px);transform:rotate(-90deg);">
+                    <circle cx="110" cy="110" r="92" fill="none" stroke="rgba(255,55,95,0.18)" stroke-width="18"/>
+                    <circle cx="110" cy="110" r="70" fill="none" stroke="rgba(48,209,88,0.18)" stroke-width="18"/>
+                    <circle cx="110" cy="110" r="48" fill="none" stroke="rgba(100,210,255,0.18)" stroke-width="18"/>
+                    <circle id="fgSbActMe" cx="110" cy="110" r="92" fill="none" stroke="#ff375f" stroke-width="18" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578" style="transition:stroke-dashoffset 0.6s ease;filter:drop-shadow(0 0 8px rgba(255,55,95,0.45));"/>
+                    <circle id="fgSbActPartner" cx="110" cy="110" r="70" fill="none" stroke="#30d158" stroke-width="18" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="440" style="transition:stroke-dashoffset 0.6s ease;filter:drop-shadow(0 0 8px rgba(48,209,88,0.42));"/>
+                    <circle id="fgSbActVault" cx="110" cy="110" r="48" fill="none" stroke="#64d2ff" stroke-width="18" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="302" style="transition:stroke-dashoffset 0.6s ease;filter:drop-shadow(0 0 8px rgba(100,210,255,0.42));"/>
+                </svg>
+            </div>
+            <div class="fg-sb-fa" style="display:flex;flex-direction:column;gap:12px;padding:10px 14px;">
+                <div style="display:flex;align-items:center;gap:9px;">
+                    <span style="width:10px;height:10px;border-radius:999px;background:#ff375f;flex-shrink:0;"></span>
+                    <div>
+                        <div style="font-size:0.75rem;color:var(--sb-muted);font-weight:600;">من امروز</div>
+                        <div id="fgSbMeStat" dir="ltr" style="font-size:1.1rem;font-weight:800;color:#ff375f;font-variant-numeric:tabular-nums;text-align:right;">0 / 240 min</div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:9px;">
+                    <span style="width:10px;height:10px;border-radius:999px;background:#30d158;flex-shrink:0;"></span>
+                    <div>
+                        <div id="fgSbPartnerName" style="font-size:0.75rem;color:var(--sb-muted);font-weight:600;">هم‌سفر</div>
+                        <div id="fgSbPartnerStat" dir="ltr" style="font-size:1.1rem;font-weight:800;color:#30d158;font-variant-numeric:tabular-nums;text-align:right;">0 / 240 min</div>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:9px;">
+                    <span style="width:10px;height:10px;border-radius:999px;background:#64d2ff;flex-shrink:0;"></span>
+                    <div>
+                        <div style="font-size:0.75rem;color:var(--sb-muted);font-weight:600;">خزانه مشترک</div>
+                        <div id="fgSbVaultPct" dir="ltr" style="font-size:1.1rem;font-weight:800;color:#64d2ff;font-variant-numeric:tabular-nums;text-align:right;">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Balanced, natural-proportion rounded StandBy ELAPSED Timer (zero squish) -->
+        <div class="fg-sb-view is-right" data-sb-idx="4" style="grid-template-columns:1.52fr 0.48fr;gap:clamp(10px,2.5vw,22px);padding:0 10px;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,8px);min-width:0;">
+                <span id="fgSbElapM" style="font-family:'SF Pro Rounded','Arial Rounded MT Bold',-apple-system,system-ui,sans-serif;font-weight:700;font-size:clamp(3.6rem,28dvh,8.4rem);line-height:0.9;letter-spacing:-0.025em;color:var(--sb-accent);font-variant-numeric:tabular-nums;">00</span>
+                <span style="display:inline-flex;flex-direction:column;gap:clamp(10px,3.6dvh,22px);margin:0 2px;">
+                    <span style="width:clamp(11px,3.6dvh,19px);height:clamp(11px,3.6dvh,19px);border-radius:999px;background:var(--sb-accent);display:block;"></span>
+                    <span style="width:clamp(11px,3.6dvh,19px);height:clamp(11px,3.6dvh,19px);border-radius:999px;background:var(--sb-accent);display:block;"></span>
+                </span>
+                <span id="fgSbElapS" style="font-family:'SF Pro Rounded','Arial Rounded MT Bold',-apple-system,system-ui,sans-serif;font-weight:700;font-size:clamp(3.6rem,28dvh,8.4rem);line-height:0.9;letter-spacing:-0.025em;color:var(--sb-accent);font-variant-numeric:tabular-nums;">00</span>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:space-between;height:78%;padding:8px 0;text-align:left;">
+                <div>
+                    <div style="font-size:clamp(0.95rem,3.4vh,1.3rem);font-weight:700;letter-spacing:0.01em;">
+                        <span id="fgSbT5Day" style="color:var(--sb-accent);">WED</span> <span id="fgSbT5Num" style="color:#f5f5f7;">30</span>
+                    </div>
+                    <div id="fgSbT5Temp" style="font-size:clamp(1rem,3.8vh,1.4rem);font-weight:600;color:#f5f5f7;margin-top:2px;">--°</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sb-accent)" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6M22 6l-3-3"/></svg>
+                    <div id="fgSbT5EndTime" style="font-size:clamp(0.95rem,3.2vh,1.25rem);font-weight:600;color:#f5f5f7;font-variant-numeric:tabular-nums;">--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 6: Full-Screen Bubbly StandBy Clock (safe on SE/13/Pro Max) -->
+        <div class="fg-sb-view is-right" data-sb-idx="5" style="display:grid;place-items:center;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:0;max-width:100%;">
+                <span id="fgSbBubH" class="fg-sb-bubbly" style="font-size:clamp(5.2rem,36dvh,10.8rem);color:#e07cb7;transform:rotate(-4deg) translateX(6px);">3</span>
+                <span style="display:inline-flex;flex-direction:column;gap:clamp(12px,4.4dvh,22px);margin:0 clamp(5px,1.5vw,12px);z-index:3;">
+                    <span class="fg-sb-colon-dot" style="width:clamp(18px,6.8dvh,32px);height:clamp(18px,6.8dvh,32px);border-radius:999px;background:#7a7d85;display:block;"></span>
+                    <span class="fg-sb-colon-dot" style="width:clamp(18px,6.8dvh,32px);height:clamp(18px,6.8dvh,32px);border-radius:999px;background:radial-gradient(circle at 30% 30%, #f5f3ff, #8b85a8);display:block;animation-delay:0.8s;"></span>
+                </span>
+                <span id="fgSbBubM1" class="fg-sb-bubbly" style="font-size:clamp(5.2rem,36dvh,10.8rem);color:#a78bfa;transform:rotate(3deg) translateX(-4px);z-index:2;">0</span>
+                <span id="fgSbBubM2" class="fg-sb-bubbly" style="font-size:clamp(5.2rem,36dvh,10.8rem);color:#a23bb8;transform:rotate(-3deg) translateX(-14px);">0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ultra-minimal corner toolbar -->
+    <div class="fg-sb-controls" role="toolbar" aria-label="StandBy controls">
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="emerald" style="background:#74d680;" aria-label="Green"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="amber" style="background:#f4c95d;" aria-label="Amber"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="sky" style="background:#5eead4;" aria-label="Teal"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="violet" style="background:#c4b5fd;" aria-label="Violet"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="rose" style="background:#fda4af;" aria-label="Rose"></button>
+        <button type="button" class="fg-sb-tiny-dot" data-sb-pick="night" style="background:#ff453a;" aria-label="Night red"></button>
+        <button type="button" id="fgSbFlowQuickBtn" class="fg-sb-icon-btn" title="توقف و ثبت زمان کل فلو" aria-label="Finish Flowtime">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button type="button" id="fgSbPauseBtn" class="fg-sb-icon-btn" aria-label="Pause">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+        <button type="button" id="fgSbCloseBtn" class="fg-sb-icon-btn" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </div>
+</div>
+
+<script id="fgStandbyScript">
+(function () {
+    'use strict';
+    const THEME_KEY = 'fgStandbyTheme';
+    const VIEW_KEY = 'fgStandbyView';
+    const WEATHER_CACHE_KEY = 'fgStandbyYazdWeather';
+    const WEATHER_TTL_MS = 15 * 60 * 1000;
+    const TOTAL_VIEWS = 6;
+    // Route through your existing Cloudflare Worker first (100% no-VPN + CORS-safe from Iran)
+    const WEATHER_PROXY_URL = 'https://fg-ntfy-proxy.m-jalili0269.workers.dev/weather-yazd';
+
+    const overlay = document.getElementById('fgStandbyOverlay');
+    if (!overlay) return;
+
+    const SVG_PAUSE = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>';
+    const SVG_PLAY  = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    const W_ICONS = {
+        sun:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+        moon:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+        cloud: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+        rain:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg>',
+        snow:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M12 2v20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>'
+    };
+
+    let dismissedThisLandscape = false, manualForced = false, userPickedTheme = null, activeIdx = 0;
+    let brightTimer = null, lastStageBucket = -1, burnInTick = 0, weatherFetching = false;
+
+    try {
+        const st = window.localStorage.getItem(THEME_KEY);
+        if (st && ['emerald', 'amber', 'sky', 'violet', 'rose', 'night'].includes(st)) userPickedTheme = st;
+        const sv = parseInt(window.localStorage.getItem(VIEW_KEY) || '0', 10);
+        if (sv >= 0 && sv < TOTAL_VIEWS) activeIdx = sv;
+    } catch (e) {}
+
+    function applyEffectiveTheme() {
+        const h = new Date().getHours();
+        const eff = userPickedTheme || ((h >= 22 || h < 6) ? 'night' : 'emerald');
+        overlay.setAttribute('data-sb-theme', eff);
+        overlay.querySelectorAll('[data-sb-pick]').forEach(dot => dot.classList.toggle('active', dot.getAttribute('data-sb-pick') === eff));
+    }
+
+    function setView(idx) {
+        activeIdx = Math.max(0, Math.min(TOTAL_VIEWS - 1, Number(idx) || 0));
+        try { window.localStorage.setItem(VIEW_KEY, String(activeIdx)); } catch (e) {}
+        overlay.querySelectorAll('[data-sb-idx]').forEach(p => {
+            const pi = Number(p.getAttribute('data-sb-idx'));
+            p.classList.toggle('active', pi === activeIdx);
+            p.classList.toggle('is-left', pi < activeIdx);
+            p.classList.toggle('is-right', pi > activeIdx);
+        });
+        overlay.querySelectorAll('[data-sb-view]').forEach(d => d.classList.toggle('active', Number(d.getAttribute('data-sb-view')) === activeIdx));
+    }
+
+    function initSquircleTicks() {
+        const g = document.getElementById('fgSbSquircleTicks');
+        if (!g || g.childNodes.length) return;
+        for (let i = 0; i < 60; i++) {
+            const a = (i * 6 - 90) * Math.PI / 180, isHr = i % 5 === 0;
+            const dx = Math.cos(a), dy = Math.sin(a);
+            const scale = 1 / Math.pow(Math.pow(Math.abs(dx), 3.6) + Math.pow(Math.abs(dy), 3.6), 1 / 3.6);
+            const rOut = Math.min(93 * scale, 114), rIn = rOut - (isHr ? 18 : 8.5);
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', 110 + dx * rIn); line.setAttribute('y1', 110 + dy * rIn);
+            line.setAttribute('x2', 110 + dx * rOut); line.setAttribute('y2', 110 + dy * rOut);
+            line.setAttribute('stroke', isHr ? '#f5f5f7' : 'rgba(255,255,255,0.42)');
+            line.setAttribute('stroke-width', isHr ? '3.4' : '1.6'); line.setAttribute('stroke-linecap', 'round');
+            g.appendChild(line);
+        }
+    }
+
+    // English Apple Weather descriptions
+    function describeWmo(code, isDay) {
+        const c = Number(code) || 0;
+        if (c === 0) return { txt: isDay ? 'Sunny' : 'Clear', icon: isDay ? W_ICONS.sun : W_ICONS.moon };
+        if (c <= 2) return { txt: 'Partly Cloudy', icon: W_ICONS.cloud };
+        if (c === 3) return { txt: 'Mostly Cloudy', icon: W_ICONS.cloud };
+        if (c >= 45 && c <= 48) return { txt: 'Haze', icon: W_ICONS.cloud };
+        if (c >= 71 && c <= 77) return { txt: 'Snow', icon: W_ICONS.snow };
+        if (c >= 51 && c <= 99) return { txt: 'Rain', icon: W_ICONS.rain };
+        return { txt: 'Partly Cloudy', icon: W_ICONS.cloud };
+    }
+    function paintWeather(w) {
+        if (!w) return;
+        const meta = describeWmo(w.code, w.isDay);
+        const tempRounded = Math.round(w.temp);
+        const tEl = document.getElementById('fgSbWeatherTemp');
+        const t5El = document.getElementById('fgSbT5Temp');
+        const iEl = document.getElementById('fgSbWeatherIcon');
+        const dEl = document.getElementById('fgSbWeatherDesc');
+        const hlEl = document.getElementById('fgSbWeatherHL');
+        if (tEl) tEl.innerHTML = `${tempRounded}<span style="font-size:0.92em;font-weight:600;vertical-align:baseline;">°</span>`;
+        if (t5El) t5El.textContent = `${tempRounded}°`;
+        if (iEl) iEl.innerHTML = meta.icon;
+        if (dEl) dEl.textContent = meta.txt;
+        if (hlEl && typeof w.hi === 'number' && typeof w.lo === 'number') {
+            hlEl.textContent = `H:${Math.round(w.hi)}°  L:${Math.round(w.lo)}°`;
+        }
+    }
+    async function fetchWithTimeout(url, ms) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+        try { return await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined }); }
+        finally { if (tid) clearTimeout(tid); }
+    }
+    async function refreshYazdWeather(force) {
+        if (weatherFetching) return;
+        let cachedData = null;
+        try {
+            const raw = window.localStorage.getItem(WEATHER_CACHE_KEY);
+            if (raw) {
+                const cached = JSON.parse(raw);
+                if (cached && cached.data) { cachedData = cached.data; paintWeather(cachedData); }
+                if (!force && cached && cached.ts && Date.now() - cached.ts < WEATHER_TTL_MS) return;
+            }
+        } catch (e) {}
+        weatherFetching = true;
+        try {
+            let data = null;
+            const urls = [];
+            if (WEATHER_PROXY_URL) urls.push({ kind: 'om', url: WEATHER_PROXY_URL });
+            urls.push({ kind: 'om', url: 'https://api.open-meteo.com/v1/forecast?latitude=31.8974&longitude=54.3569&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTehran' });
+            urls.push({ kind: 'wttr', url: 'https://wttr.in/Yazd?format=j1' });
+
+            for (const src of urls) {
+                if (data) break;
+                try {
+                    const r = await fetchWithTimeout(src.url, 3800);
+                    if (!r || !r.ok) continue;
+                    const j = await r.json();
+                    if (src.kind === 'om' && j && j.current) {
+                        data = {
+                            temp: j.current.temperature_2m, code: j.current.weather_code, isDay: Boolean(j.current.is_day),
+                            hi: j.daily && j.daily.temperature_2m_max ? j.daily.temperature_2m_max[0] : null,
+                            lo: j.daily && j.daily.temperature_2m_min ? j.daily.temperature_2m_min[0] : null
+                        };
+                    } else if (src.kind === 'wttr' && j && j.current_condition && j.current_condition[0]) {
+                        const cur = j.current_condition[0], day = j.weather && j.weather[0], hNow = new Date().getHours();
+                        data = {
+                            temp: Number(cur.temp_C), code: Number(cur.weatherCode) === 113 ? 0 : (Number(cur.weatherCode) >= 176 ? 61 : 2),
+                            isDay: hNow >= 6 && hNow < 19, hi: day ? Number(day.maxtempC) : null, lo: day ? Number(day.mintempC) : null
+                        };
+                    }
+                } catch (e) {}
+            }
+            if (data) {
+                paintWeather(data);
+                try { window.localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch (e) {}
+            } else if (!cachedData) {
+                const dEl = document.getElementById('fgSbWeatherDesc');
+                if (dEl) dEl.textContent = 'Unavailable';
+            }
+        } finally { weatherFetching = false; }
+    }
+
+    function peachSVG(x, y, s, idP) {
+        return `<g transform="translate(${x},${y}) scale(${s})">
+            <path d="M0 -8 C-1 -14 2 -17 5 -18" stroke="#5c3a21" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+            <path d="M1 -13 C7 -18 14 -15 11 -8 C7 -7 3 -9 1 -13 Z" fill="url(#${idP}Lf)"/>
+            <path d="M0 -8 C-7 -12 -15 -6 -13 4 C-11 12 -4 15 0 13 C4 15 11 12 13 4 C15 -6 7 -12 0 -8 Z" fill="url(#${idP}Pc)"/>
+            <path d="M-6 -6 C-9 -3 -10 2 -8 6" stroke="rgba(255,250,235,0.58)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+        </g>`;
+    }
+    function blossomSVG(x, y, s, idP) {
+        return `<g transform="translate(${x},${y}) scale(${s})">
+            <ellipse cx="0" cy="-6" rx="4" ry="5.5" fill="url(#${idP}Bl)" transform="rotate(0)"/>
+            <ellipse cx="0" cy="-6" rx="4" ry="5.5" fill="url(#${idP}Bl)" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-6" rx="4" ry="5.5" fill="url(#${idP}Bl)" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-6" rx="4" ry="5.5" fill="url(#${idP}Bl)" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-6" rx="4" ry="5.5" fill="url(#${idP}Bl)" transform="rotate(288)"/>
+            <circle cx="0" cy="0" r="2.6" fill="#fbbf24"/>
+        </g>`;
+    }
+    function buildVolumetricTreeSVG(ratio, idP) {
+        const r = Math.max(0.05, Math.min(1, ratio)), scale = (0.4 + r * 0.6).toFixed(3);
+        const showBlossoms = r >= 0.7, showFruits = r >= 0.88;
+        return `<svg class="fg-sb-tree-svg" viewBox="0 0 320 300" style="width:100%;height:100%;max-width:210px;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <radialGradient id="${idP}H" cx="50%" cy="42%" r="48%"><stop offset="0%" stop-color="#34d399" stop-opacity="0.28"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+                <linearGradient id="${idP}T" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3a2315"/><stop offset="35%" stop-color="#7c4f2b"/><stop offset="68%" stop-color="#5a361d"/><stop offset="100%" stop-color="#2b190f"/></linearGradient>
+                <linearGradient id="${idP}S" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e1510"/><stop offset="50%" stop-color="#3b281c"/><stop offset="100%" stop-color="#1a120d"/></linearGradient>
+                <radialGradient id="${idP}G" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#4ade80"/><stop offset="55%" stop-color="#15803d"/><stop offset="100%" stop-color="#064e3b"/></radialGradient>
+                <radialGradient id="${idP}L1" cx="32%" cy="28%" r="72%"><stop offset="0%" stop-color="#34d399"/><stop offset="52%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/></radialGradient>
+                <radialGradient id="${idP}L2" cx="30%" cy="26%" r="72%"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="48%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/></radialGradient>
+                <radialGradient id="${idP}L3" cx="28%" cy="22%" r="72%"><stop offset="0%" stop-color="#d1fae5"/><stop offset="38%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/></radialGradient>
+                <radialGradient id="${idP}Pc" cx="34%" cy="30%" r="72%"><stop offset="0%" stop-color="#fde68a"/><stop offset="36%" stop-color="#fb923c"/><stop offset="78%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/></radialGradient>
+                <linearGradient id="${idP}Lf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
+                <radialGradient id="${idP}Bl" cx="50%" cy="70%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="65%" stop-color="#fbcfe8"/><stop offset="100%" stop-color="#f472b6"/></radialGradient>
+            </defs>
+            <ellipse cx="160" cy="128" rx="130" ry="118" fill="url(#${idP}H)"/>
+            <ellipse cx="160" cy="266" rx="92" ry="18" fill="rgba(0,0,0,0.65)"/>
+            <path d="M74 246 C74 270 246 270 246 246 L236 262 C236 280 84 280 84 262 Z" fill="url(#${idP}S)"/>
+            <ellipse cx="160" cy="246" rx="86" ry="17" fill="url(#${idP}G)"/>
+            <g transform="translate(160, 245) scale(${scale}) translate(-160, -245)">
+                <path d="M148 245 C144 234 134 240 124 246 C137 246 144 244 150 242 C152 215 151 182 146 156 L174 156 C169 182 168 215 170 242 C176 244 183 246 196 246 C186 240 176 234 172 245 Z" fill="url(#${idP}T)"/>
+                <g class="fg-sb-canopy-sway">
+                    <ellipse cx="114" cy="144" rx="48" ry="38" fill="url(#${idP}L1)"/>
+                    <ellipse cx="206" cy="144" rx="48" ry="38" fill="url(#${idP}L1)"/>
+                    <ellipse cx="160" cy="142" rx="64" ry="48" fill="url(#${idP}L1)"/>
+                    <ellipse cx="122" cy="116" rx="46" ry="38" fill="url(#${idP}L2)"/>
+                    <ellipse cx="198" cy="116" rx="46" ry="38" fill="url(#${idP}L2)"/>
+                    <ellipse cx="160" cy="96" rx="58" ry="46" fill="url(#${idP}L2)"/>
+                    <ellipse cx="144" cy="78" rx="34" ry="26" fill="url(#${idP}L3)"/>
+                    <ellipse cx="184" cy="96" rx="28" ry="22" fill="url(#${idP}L3)" opacity="0.88"/>
+                    <ellipse cx="118" cy="108" rx="26" ry="20" fill="url(#${idP}L3)" opacity="0.72"/>
+                    ${showBlossoms ? blossomSVG(138, 86, 0.85, idP) + blossomSVG(192, 108, 0.78, idP) + blossomSVG(104, 126, 0.72, idP) : ''}
+                    ${showFruits ? peachSVG(126, 138, 0.92, idP) + peachSVG(194, 134, 0.88, idP) + peachSVG(162, 106, 0.95, idP) + peachSVG(150, 152, 0.78, idP) : ''}
+                </g>
+            </g>
+            <circle class="fg-sb-mote" cx="88" cy="118" r="2.4" fill="#6ee7b7"/>
+            <circle class="fg-sb-mote" cx="234" cy="96" r="2.1" fill="#fde68a" style="animation-delay:1.1s"/>
+        </svg>`;
+    }
+
+    function syncTreeMirrors(ratio, force) {
+        const bucket = Math.round(Math.max(0.05, Math.min(1, ratio)) * 20);
+        if (!force && bucket === lastStageBucket) return;
+        lastStageBucket = bucket;
+        const h1 = document.getElementById('fgStandbyTreeHost'), h3 = document.getElementById('fgStandbyTreeHostRing');
+        if (h1) h1.innerHTML = buildVolumetricTreeSVG(ratio, 'sbA');
+        if (h3) h3.innerHTML = buildVolumetricTreeSVG(ratio, 'sbR');
+    }
+
+    const isMobileLandscape = () => window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches;
+    const isStrictGuardOn = () => { try { return typeof state !== 'undefined' && state && Boolean(state.strictTabGuard); } catch (e) { return false; } };
+    const isFlowActive = () => Boolean(document.getElementById('fgP3FlowBanner') && document.getElementById('fgP3FlowBanner').classList.contains('open'));
+    const isSessionActive = () => { try { return (typeof state !== 'undefined' && state && state.isRunning) || isFlowActive(); } catch (e) { return isFlowActive(); } };
+    function flashControls() { overlay.classList.add('controls-bright'); if (brightTimer) clearTimeout(brightTimer); brightTimer = setTimeout(() => overlay.classList.remove('controls-bright'), 4000); }
+
+    function updateActivityRings() {
+        try {
+            const today = typeof getTodayStr === 'function' ? getTodayStr() : '';
+            const myMin = (typeof state !== 'undefined' && state.history) ? state.history.filter(h => h.date === today && h.status === 'alive').reduce((s, h) => s + (Number(h.duration) || 0), 0) : 0;
+            const goal = (typeof state !== 'undefined' && state.dailyGoalMinutes) ? state.dailyGoalMinutes : 240;
+            const pSnap = (typeof getPartnerCloudSnapshot === 'function') ? getPartnerCloudSnapshot() : null;
+            const pMin = (pSnap && Array.isArray(pSnap.history)) ? pSnap.history.filter(h => h.date === today && h.status !== 'withered').reduce((s, h) => s + (Number(h.duration) || 0), 0) : 0;
+            const pName = (typeof getPartnerDisplayName === 'function') ? getPartnerDisplayName() : 'هم‌سفر';
+            const prog = (window.fgP2 && window.fgP2.getVaultProgress) ? window.fgP2.getVaultProgress() : null;
+            const vPct = prog ? Math.min(100, Math.round((prog.myPct + prog.partnerPct) / 2)) : 0;
+
+            const rMe = document.getElementById('fgSbActMe'), rPt = document.getElementById('fgSbActPartner'), rVl = document.getElementById('fgSbActVault');
+            if (rMe) rMe.setAttribute('stroke-dashoffset', String(Math.round(578 * (1 - Math.min(1, myMin / Math.max(1, goal))))));
+            if (rPt) rPt.setAttribute('stroke-dashoffset', String(Math.round(440 * (1 - Math.min(1, pMin / Math.max(1, goal))))));
+            if (rVl) rVl.setAttribute('stroke-dashoffset', String(Math.round(302 * (1 - vPct / 100))));
+            const ms = document.getElementById('fgSbMeStat'); if (ms) ms.textContent = `${myMin} / ${goal} min`;
+            const pn = document.getElementById('fgSbPartnerName'); if (pn) pn.textContent = pName;
+            const ps = document.getElementById('fgSbPartnerStat'); if (ps) ps.textContent = `${pMin} / ${goal} min`;
+            const vp = document.getElementById('fgSbVaultPct'); if (vp) vp.textContent = `${vPct}%`;
+        } catch (e) {}
+    }
+
+    function fmtEndTime(remSec) {
+        const end = new Date(Date.now() + Math.max(0, remSec) * 1000);
+        let h = end.getHours(); const m = String(end.getMinutes()).padStart(2, '0');
+        const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+        return `${h}:${m}${ap}`;
+    }
+
+    function updateStandbyUI() {
+        const land = isMobileLandscape();
+        if (!land) dismissedThisLandscape = false;
+        const shouldShow = (manualForced || (land && isStrictGuardOn() && !dismissedThisLandscape)) && isSessionActive();
+        if (!shouldShow) { overlay.classList.remove('open'); return; }
+        if (!overlay.classList.contains('open')) { overlay.classList.add('open'); flashControls(); refreshYazdWeather(false); }
+        applyEffectiveTheme();
+        initSquircleTicks();
+
+        burnInTick += 1;
+        if (burnInTick % 30 === 0) {
+            const st = document.getElementById('fgStandbyStage');
+            if (st) st.style.transform = `translate(${Math.round((Math.random()-0.5)*4)}px, ${Math.round((Math.random()-0.5)*3)}px)`;
+        }
+
+        const now = new Date();
+        // Centered Persian (شمسی) Apple Day Tile (Tab 2) + Tab 5 header date
+        const wkShort = now.toLocaleDateString('en-US', { weekday: 'short' });
+        const dNum = now.getDate();
+        const dw = document.getElementById('fgSbDayWeekday'), dm = document.getElementById('fgSbDayMonth'), dn = document.getElementById('fgSbDayBigNum');
+        if (dw) dw.textContent = now.toLocaleDateString('fa-IR-u-ca-persian', { weekday: 'long' });
+        if (dm) dm.textContent = now.toLocaleDateString('fa-IR-u-ca-persian', { month: 'long' });
+        if (dn) {
+            const jDay = typeof getPersianParts === 'function' ? getPersianParts(now).d : dNum;
+            dn.textContent = typeof toPersianNum === 'function' ? toPersianNum(jDay) : String(jDay);
+        }
+        const t5d = document.getElementById('fgSbT5Day'), t5n = document.getElementById('fgSbT5Num');
+        if (t5d) t5d.textContent = wkShort.toUpperCase();
+        if (t5n) t5n.textContent = String(dNum);
+
+        // Analog hands (Tab 2) + Full-screen bubbly clock (Tab 6)
+        const s = now.getSeconds(), m = now.getMinutes(), hr12 = now.getHours() % 12;
+        const sh = document.getElementById('fgSbSecHand'), mh = document.getElementById('fgSbMinHand'), hh = document.getElementById('fgSbHourHand');
+        if (sh) sh.setAttribute('transform', `rotate(${s * 6} 110 110)`);
+        if (mh) mh.setAttribute('transform', `rotate(${m * 6 + s * 0.1} 110 110)`);
+        if (hh) hh.setAttribute('transform', `rotate(${hr12 * 30 + m * 0.5} 110 110)`);
+        const mmStr = String(m).padStart(2, '0');
+        const bh = document.getElementById('fgSbBubH'), bm1 = document.getElementById('fgSbBubM1'), bm2 = document.getElementById('fgSbBubM2');
+        if (bh) bh.textContent = String(hr12 || 12);
+        if (bm1) bm1.textContent = mmStr[0];
+        if (bm2) bm2.textContent = mmStr[1];
+
+        const flowOn = isFlowActive();
+        overlay.classList.toggle('is-flow', flowOn);
+
+        let timeText = '25:00', elapsedText = '00:00', ratio = 0.25, remSec = 1500;
+        const pauseBtn = document.getElementById('fgSbPauseBtn'), statusText = document.getElementById('fgSbStatusText');
+
+        if (flowOn) {
+            ratio = 1; remSec = 0;
+            const fe = document.getElementById('fgP3FlowElapsed');
+            timeText = fe ? fe.textContent : '+00:00';
+            elapsedText = timeText;
+            if (statusText) statusText.textContent = 'اوج تمرکز (Flowtime)';
+            if (pauseBtn) pauseBtn.style.display = 'none';
+        } else {
+            const srcTimer = document.getElementById('mainTimerDisplay');
+            if (srcTimer) timeText = srcTimer.textContent;
+            const paused = (typeof state !== 'undefined' && state && (state.isPausedInGrace || state.isWaitingReturnFromBreak));
+            if (statusText) statusText.textContent = paused ? 'توقف موقت' : 'در حال تمرکز';
+            if (typeof state !== 'undefined' && state && state.totalSeconds > 0) {
+                ratio = Math.max(0.05, Math.min(1, state.elapsedSeconds / state.totalSeconds));
+                remSec = Math.max(0, state.totalSeconds - state.elapsedSeconds);
+                const em = Math.floor(state.elapsedSeconds / 60), es = state.elapsedSeconds % 60;
+                elapsedText = String(em).padStart(2, '0') + ':' + String(es).padStart(2, '0');
+            }
+            if (pauseBtn) { pauseBtn.style.display = ''; pauseBtn.innerHTML = paused ? SVG_PLAY : SVG_PAUSE; }
+        }
+
+        const pct = Math.round(ratio * 100);
+        const taskTitle = (document.getElementById('activeTaskTitle') || {}).textContent || 'تمرکز آزاد';
+        const livePts = (document.getElementById('fgP3LivePtsBadge') || {}).textContent || '';
+
+        const wc = document.getElementById('fgSbWallClock'); if (wc) wc.textContent = String(now.getHours()).padStart(2, '0') + ':' + mmStr;
+        const mt = document.getElementById('fgSbMainTime'); if (mt) mt.textContent = timeText;
+        const eParts = elapsedText.replace(/^\+/, '').split(':');
+        const emEl = document.getElementById('fgSbElapM'), esEl = document.getElementById('fgSbElapS');
+        if (emEl) emEl.textContent = (flowOn ? '+' : '') + (eParts[0] || '00');
+        if (esEl) esEl.textContent = eParts[1] || '00';
+        const et = document.getElementById('fgSbT5EndTime'); if (et) et.textContent = flowOn ? 'FLOW' : fmtEndTime(remSec);
+        const tt = document.getElementById('fgSbTaskTitle'); if (tt) tt.textContent = taskTitle;
+        const ps = document.getElementById('fgSbPtsStat'); if (ps) ps.textContent = livePts;
+        const pf = document.getElementById('fgSbProgressFill'); if (pf) pf.style.width = pct + '%';
+        const rc = document.getElementById('fgSbRingCircle'); if (rc) rc.setAttribute('stroke-dashoffset', String(Math.round(603 * (1 - pct / 100))));
+
+        syncTreeMirrors(ratio, false);
+        updateActivityRings();
+    }
+
+    let touchStartX = null;
+    overlay.addEventListener('touchstart', e => { if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX; }, { passive: true });
+    overlay.addEventListener('touchend', e => {
+        if (touchStartX == null || !e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - touchStartX; touchStartX = null;
+        if (Math.abs(dx) > 45) { setView((activeIdx + (dx < 0 ? 1 : -1) + TOTAL_VIEWS) % TOTAL_VIEWS); flashControls(); }
+    }, { passive: true });
+
+    overlay.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('.fg-sb-controls, .fg-sb-pdots, #fgSbFlowFinishBtn')) return; flashControls(); });
+    overlay.querySelectorAll('[data-sb-view]').forEach(btn => btn.addEventListener('click', () => { setView(btn.getAttribute('data-sb-view')); flashControls(); }));
+    overlay.querySelectorAll('[data-sb-pick]').forEach(dot => dot.addEventListener('click', () => {
+        userPickedTheme = dot.getAttribute('data-sb-pick');
+        try { window.localStorage.setItem(THEME_KEY, userPickedTheme); } catch (e) {}
+        applyEffectiveTheme(); flashControls();
+    }));
+
+    const closeBtn = document.getElementById('fgSbCloseBtn');
+    if (closeBtn) closeBtn.addEventListener('click', () => { manualForced = false; dismissedThisLandscape = true; overlay.classList.remove('open'); });
+    const pauseBtn = document.getElementById('fgSbPauseBtn');
+    if (pauseBtn) pauseBtn.addEventListener('click', () => { if (typeof triggerPauseWithGrace === 'function') triggerPauseWithGrace(); setTimeout(updateStandbyUI, 80); });
+    const flowFinishBtn = document.getElementById('fgSbFlowFinishBtn');
+    const flowQuickBtn = document.getElementById('fgSbFlowQuickBtn');
+    const triggerFlowFinish = () => { const b = document.getElementById('fgP3FinishFlowBtn'); if (b) b.click(); manualForced = false; setTimeout(updateStandbyUI, 120); };
+    if (flowFinishBtn) flowFinishBtn.addEventListener('click', triggerFlowFinish);
+    if (flowQuickBtn) flowQuickBtn.addEventListener('click', triggerFlowFinish);
+
+    setView(activeIdx);
+    applyEffectiveTheme();
+    refreshYazdWeather(false);
+    window.addEventListener('online', () => refreshYazdWeather(true));
+    window.addEventListener('resize', updateStandbyUI);
+    window.addEventListener('orientationchange', () => setTimeout(updateStandbyUI, 150));
+    setInterval(updateStandbyUI, 1000);
+
+    window.fgStandbyOpen = function () { manualForced = true; dismissedThisLandscape = false; lastStageBucket = -1; updateStandbyUI(); };
+    window.fgStandbyClose = function () { manualForced = false; dismissedThisLandscape = true; overlay.classList.remove('open'); };
+})();
+</script>
+<!-- FG-V5 IPHONE STANDBY LANDSCAPE MODE END -->
 
 </body>
 </html>
