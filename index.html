@@ -12657,6 +12657,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         async function duoFetchRoom() {
+            if (typeof document !== 'undefined' && document.hidden && duoState.connected) return;
             if (!duoState.roomKey || !getDuoBaseUrl()) return;
             try {
                 const res = await fetch(`${getDuoBaseUrl()}/duo_rooms/${duoState.roomKey}.json?_t=${Date.now()}`, { cache: 'no-store' });
@@ -12674,7 +12675,9 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
         function ensureFallbackPolling() {
             if (!duoState.pollTimer && !duoState.sseActive) {
-                duoState.pollTimer = setInterval(duoFetchRoom, 6000);
+                duoState.pollTimer = setInterval(() => {
+                    if (!document.hidden) duoFetchRoom();
+                }, 15000);
             }
         }
 
@@ -12738,12 +12741,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             }
 
             duoState.heartbeatTimer = setInterval(() => {
+                if (document.hidden) return;
                 duoPut(`slots/${duoState.config.role}`, buildMyPresencePayload());
                 if (typeof window.fgP2PushSyncNow === 'function') window.fgP2PushSyncNow(false);
             }, 25000);
 
             if (!duoState.liveTimerInterval) {
-                duoState.liveTimerInterval = setInterval(renderDuoLiveTimerOnly, 1000);
+                duoState.liveTimerInterval = setInterval(() => {
+                    if (!document.hidden) renderDuoLiveTimerOnly();
+                }, 1000);
             }
         }
 
@@ -13907,7 +13913,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             window.addEventListener('online', () => { flushNtfyOutbox(); });
             document.addEventListener('visibilitychange', () => { if (!document.hidden) flushNtfyOutbox(); });
             setInterval(() => {
-                if (loadNtfyOutbox().length > 0) flushNtfyOutbox();
+                if (!document.hidden && loadNtfyOutbox().length > 0) flushNtfyOutbox();
             }, 25000);
             setTimeout(() => { flushNtfyOutbox(); }, 2500);
         }
@@ -14756,9 +14762,12 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 var next = !!paused;
                 if (this.portraitPaused === next) return;
                 this.portraitPaused = next;
-                if (!this.portraitPaused) {
+                if (this.portraitPaused) {
+                    this._stopLoop();
+                } else if (!this.isPaused) {
                     this.lastTime = performance.now();
                     this._scheduleSettledReflow();
+                    this._startLoop();
                 }
             }
 
@@ -17063,9 +17072,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             }
 
             _animate(now) {
-                if (this.disposed) return;
+                if (this.disposed || this.isPaused || this.portraitPaused) {
+                    this.rafId = null;
+                    return;
+                }
                 this.rafId = requestAnimationFrame(this._animateLoop);
-                if (this.isPaused || this.portraitPaused) return;
                 if (this.container && (this.container.clientWidth < 2 || this.container.clientHeight < 2)) return;
 
                 var dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
@@ -17321,12 +17332,18 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             _handleVisibility() {
                 this.isPaused = !!document.hidden;
-                if (!this.isPaused) this.lastTime = performance.now();
+                if (this.isPaused) {
+                    this._stopLoop();
+                } else if (!this.portraitPaused) {
+                    this.lastTime = performance.now();
+                    this._startLoop();
+                }
             }
 
             _handleContextLost(e) {
                 e.preventDefault();
                 this.isPaused = true;
+                this._stopLoop();
             }
 
             _handleContextRestored() {
@@ -17337,6 +17354,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     this.currentBiome = null;
                     this.syncScene(this.snapshot);
                 }
+                if (!this.portraitPaused && !document.hidden) this._startLoop();
             }
 
             _clearGroup(group) {
@@ -20433,7 +20451,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         updateTimerLivePtsPreview();
         // Refresh preview gently whenever duration buttons/inputs are clicked
         document.addEventListener('click', () => setTimeout(updateTimerLivePtsPreview, 60), true);
-        setInterval(() => { updateTimerLivePtsPreview(); }, 1000);
+        setInterval(() => {
+            if (!document.hidden && typeof state !== 'undefined' && state && state.isRunning) {
+                updateTimerLivePtsPreview();
+            }
+        }, 1000);
     }
     window.fgP3RefreshTimerStrip = function () {
         renderTimerCatChips();
@@ -21715,10 +21737,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         });
     }
     function syncAnalogSweepLoop() {
-        const shouldRun = overlay.classList.contains('open') && (activeIdx === 6 || isStackCardVisible('analog') || isStackCardVisible('mouse'));
+        const shouldRun = !document.hidden && overlay.classList.contains('open') && (activeIdx === 6 || isStackCardVisible('analog') || isStackCardVisible('mouse'));
         if (shouldRun && analogRafId === null) {
             const loop = () => {
-                if (!overlay.classList.contains('open') || (activeIdx !== 6 && !isStackCardVisible('analog') && !isStackCardVisible('mouse'))) {
+                if (document.hidden || !overlay.classList.contains('open') || (activeIdx !== 6 && !isStackCardVisible('analog') && !isStackCardVisible('mouse'))) {
                     analogRafId = null;
                     return;
                 }
@@ -21860,10 +21882,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         ctx.restore();
     }
     function syncPrideLoop() {
-        const shouldRun = isStackCardVisible('pride');
+        const shouldRun = !document.hidden && isStackCardVisible('pride');
         if (shouldRun && prideRafId === null) {
             const loop = (ts) => {
-                if (!isStackCardVisible('pride')) {
+                if (document.hidden || !isStackCardVisible('pride')) {
                     prideRafId = null;
                     return;
                 }
@@ -22052,10 +22074,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         unityGl.drawArrays(unityGl.TRIANGLE_STRIP, 0, 4);
     }
     function syncUnityLoop() {
-        const shouldRun = overlay.classList.contains('open') && activeIdx === 8;
+        const shouldRun = !document.hidden && overlay.classList.contains('open') && activeIdx === 8;
         if (shouldRun && unityRafId === null) {
             const loop = () => {
-                if (!overlay.classList.contains('open') || activeIdx !== 8) {
+                if (document.hidden || !overlay.classList.contains('open') || activeIdx !== 8) {
                     unityRafId = null;
                     return;
                 }
@@ -22319,6 +22341,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     }
 
     function updateStandbyUI() {
+        if (document.hidden) {
+            if (overlay.classList.contains('open')) {
+                syncAnalogSweepLoop();
+                syncPrideLoop();
+                syncUnityLoop();
+            }
+            return;
+        }
         const land = isMobileLandscape();
         if (!land) dismissedThisLandscape = false;
         const shouldShow = (manualForced || (land && isStrictGuardOn() && !dismissedThisLandscape)) && isSessionActive();
@@ -22606,6 +22636,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     window.addEventListener('online', () => refreshYazdWeather(true));
     window.addEventListener('resize', updateStandbyUI);
     window.addEventListener('orientationchange', () => setTimeout(updateStandbyUI, 150));
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            syncAnalogSweepLoop();
+            syncPrideLoop();
+            syncUnityLoop();
+        } else {
+            updateStandbyUI();
+        }
+    });
     setInterval(updateStandbyUI, 1000);
 
     window.fgStandbyOpen = function () { manualForced = true; dismissedThisLandscape = false; lastStageBucket = -1; updateStandbyUI(); };
