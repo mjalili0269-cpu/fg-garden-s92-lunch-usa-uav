@@ -20918,10 +20918,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         display: none;
         align-items: center;
         justify-content: center;
+        --sb-pad-y: max(18px, calc(max(env(safe-area-inset-top), env(safe-area-inset-bottom)) + 2px));
         padding:
-            max(12px, env(safe-area-inset-top))
+            var(--sb-pad-y)
             max(22px, calc(env(safe-area-inset-right) + 14px))
-            max(14px, calc(env(safe-area-inset-bottom) + 6px))
+            var(--sb-pad-y)
             max(22px, calc(env(safe-area-inset-left) + 14px));
         direction: ltr;
         font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
@@ -21003,7 +21004,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     .fg-sb-colon-dot { animation: fgSbColon 1.6s ease-in-out infinite; }
     .fg-sb-canopy-sway { transform-box: fill-box; transform-origin: 50% 95%; animation: fgSbSway 5.6s ease-in-out infinite; }
     .fg-sb-mote { animation: fgSbFloat 4.2s ease-in-out infinite; }
-    .fg-sb-pdots { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 4; }
+    .fg-sb-pdots { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; z-index: 4; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+    #fgStandbyOverlay.controls-bright .fg-sb-pdots, .fg-sb-pdots:hover, .fg-sb-pdots:focus-within { opacity: 1; pointer-events: auto; }
     .fg-sb-pdot { width: 5px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); cursor: pointer; transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1); border: none; padding: 0; }
     .fg-sb-pdot.active { width: 16px; background: var(--sb-accent); }
     .fg-sb-controls {
