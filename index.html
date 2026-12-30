@@ -12761,7 +12761,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         }
 
         function applyDuoRoomSnapshot(data) {
-            if (window.fgP2ApplyPartnerRoomSync) window.fgP2ApplyPartnerRoomSync(data);
+            if (window.fgP2ApplyPartnerRoomSync) window.fgP2ApplyPartnerRoomSync(data, true);
             const rawChat = (data && data.chat) || {};
             const nowMs = Date.now();
             const validChat = {};
@@ -18243,6 +18243,13 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 map[k] = (map[k] || 0) + (Number(p2Data.dailyReportBonusPts) || 15);
             }
         });
+        // Legacy fallback: show synced dailyPoints for dates not yet backed by synced logs
+        const fb = p2Data.mySyncedDailyPointsFallback;
+        if (fb && typeof fb === 'object') {
+            Object.keys(fb).forEach(k => {
+                if (!(k in map) && Number(fb[k]) > 0) map[k] = Math.round(Number(fb[k]));
+            });
+        }
         return map;
     }
 
@@ -18499,7 +18506,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             isLive: Boolean(opts.isLive),
             note: String(opts.note || '').trim(),
             points: calc.points,
-            ts: Date.now()
+            ts: Date.now(),
+            updatedAt: Date.now()
         };
         p2Data.logs.unshift(entry);
         saveP2Data(false);
@@ -18673,6 +18681,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                         const id = btn.getAttribute('data-p2-del-log');
                         const target = p2Data.logs.find(x => x.id === id);
                         p2Data.logs = p2Data.logs.filter(x => x.id !== id);
+                        if (!p2Data.deletedLogIds || typeof p2Data.deletedLogIds !== 'object') p2Data.deletedLogIds = {};
+                        if (id) p2Data.deletedLogIds[id] = Date.now();
                         saveP2Data(false);
                         if (typeof state !== 'undefined' && state && Array.isArray(state.history)) {
                             const beforeLen = state.history.length;
@@ -18723,6 +18733,10 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         renderCloseoutTab();
         updateDayCloseBadge();
         if (typeof renderVaultAndWheel === 'function') renderVaultAndWheel();
+        if (typeof renderPersonalCalendar === 'function') {
+            const calTab = document.getElementById('tabCalendarContent');
+            if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
+        }
         if (typeof emitP2Event === 'function') {
             const sum = getDaySummary(key);
             emitP2Event('📝', 'گزارش روزانه بسته شد', `${p2Fa(sum.totalMin)} دقیقه و ${p2Fa(sum.totalPts)} امتیاز (شامل +${p2Fa(p2Data.dailyReportBonusPts || 15)} بونوس گزارش)`, 'emerald');
@@ -19358,10 +19372,14 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         if (!historyId) return;
         const sid = String(historyId);
         const before = p2Data.logs.length;
+        if (!p2Data.deletedLogIds || typeof p2Data.deletedLogIds !== 'object') p2Data.deletedLogIds = {};
+        const delNow = Date.now();
         p2Data.logs = p2Data.logs.filter(l => {
             if (!l) return false;
             const tag = String(l.liveTreeId || '');
-            return tag !== 'live_' + sid && tag !== 'man_' + sid && tag !== 'qk_' + sid;
+            const matched = tag === 'live_' + sid || tag === 'man_' + sid || tag === 'qk_' + sid;
+            if (matched && l.id) p2Data.deletedLogIds[l.id] = delNow;
+            return !matched;
         });
         if (p2Data.logs.length !== before) {
             saveP2Data(false);
@@ -19401,6 +19419,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             alreadyCatMinToday: otherCatMin
         });
         entry.points = calc.points;
+        entry.updatedAt = Date.now();
         saveP2Data(false);
         renderQuickAll();
         renderVaultAndWheel();
@@ -19711,10 +19730,46 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     const _rawSaveP2 = saveP2Data;
 
     let pendingSyncShared = false;
+    let hasHydratedOwnP2 = false;
+
+    function trimDeletedLogIds(map) {
+        const out = {};
+        if (!map || typeof map !== 'object') return out;
+        Object.keys(map)
+            .sort((a, b) => (Number(map[b]) || 0) - (Number(map[a]) || 0))
+            .slice(0, 200)
+            .forEach(k => {
+                const ts = Number(map[k]) || 0;
+                if (ts > 0) out[k] = ts;
+            });
+        return out;
+    }
+
+    function buildCompactLogsForSync() {
+        return (p2Data.logs || [])
+            .filter(l => l && l.id && /^\d{4}-\d{2}-\d{2}$/.test(String(l.dateKey || '')))
+            .slice()
+            .sort((a, b) => (Number(b.updatedAt || b.ts) || 0) - (Number(a.updatedAt || a.ts) || 0))
+            .slice(0, 250)
+            .map(l => ({
+                id: String(l.id),
+                dateKey: String(l.dateKey),
+                categoryId: String(l.categoryId || 'study'),
+                minutes: Math.max(1, Math.min(720, Number(l.minutes) || 25)),
+                effort: String(l.effort || 'normal'),
+                rating: Math.min(5, Math.max(1, Number(l.rating) || 3)),
+                isLive: Boolean(l.isLive),
+                note: String(l.note || '').slice(0, 120),
+                points: Math.max(0, Math.round(Number(l.points) || 0)),
+                liveTreeId: l.liveTreeId ? String(l.liveTreeId) : '',
+                ts: Number(l.ts) || Date.now(),
+                updatedAt: Number(l.updatedAt || l.ts) || Date.now()
+            }));
+    }
 
     function buildCompactDailyPointsMap() {
         const full = getDailyPointsMap(false);
-        const keys = Object.keys(full).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && Number(full[k]) > 0).sort().slice(-120);
+        const keys = Object.keys(full).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k) && Number(full[k]) > 0).sort().slice(-180);
         const out = {};
         keys.forEach(k => { out[k] = Math.round(Number(full[k])); });
         return out;
@@ -19724,6 +19779,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         if (isApplyingRemoteSync) return;
         try {
             if (typeof duoState === 'undefined' || !duoState || !duoState.connected || typeof duoPut !== 'function') return;
+            // CRITICAL: Never push own points before hydrating from Firebase (prevents empty 2nd device zeroing out server!)
+            if (!hasHydratedOwnP2) return;
             const role = duoState.config && duoState.config.role;
             if (!role) return; // avoid colliding on a shared fallback key
             const now = Date.now();
@@ -19755,6 +19812,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 updatedAt: now,
                 sharedPoints: getTotalMyPoints(),
                 dailyPoints: buildCompactDailyPointsMap(),
+                logs: buildCompactLogsForSync(),
+                deletedLogIds: trimDeletedLogIds(p2Data.deletedLogIds),
+                dailyReports: p2Data.dailyReports || {},
+                restDaysByWeek: p2Data.restDaysByWeek || {},
+                personalRedemptions: (p2Data.redemptions || []).filter(r => r && r.scope === 'personal').slice(0, 60),
                 todayKey,
                 todayClosed: Boolean(p2Data.dailyReports[todayKey] && p2Data.dailyReports[todayKey].closed),
                 lastClosedKey: Object.keys(p2Data.dailyReports).sort().pop() || null,
@@ -19792,11 +19854,15 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         return out;
     }
 
-    window.fgP2ApplyPartnerRoomSync = function (roomData) {
+    window.fgP2ApplyPartnerRoomSync = function (roomData, isFullSnapshot) {
         try {
+            if (isFullSnapshot && roomData && typeof roomData === 'object') {
+                hasHydratedOwnP2 = true;
+            }
             if (!roomData || !roomData.p2 || typeof duoState === 'undefined') return;
             isApplyingRemoteSync = true;
             let changed = false;
+            let shouldPushBackMerged = false;
 
             const shared = roomData.p2.shared;
             if (shared && typeof shared === 'object' && (Number(shared.updatedAt) || 0) > (Number(p2Data.sharedUpdatedAt) || 0)) {
@@ -19843,6 +19909,138 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
             const users = roomData.p2.users || {};
             const myRole = duoState.config && duoState.config.role;
+
+            // 1) SELF multi-device sync: merge own logs, dailyReports, restDaysByWeek, personalRedemptions & tombstones
+            if (myRole && users[myRole] && typeof users[myRole] === 'object') {
+                const remoteMe = users[myRole];
+                hasHydratedOwnP2 = true;
+
+                // Merge soft-delete tombstones for P2 logs
+                const mergedDel = Object.assign({}, p2Data.deletedLogIds || {});
+                if (remoteMe.deletedLogIds && typeof remoteMe.deletedLogIds === 'object') {
+                    Object.keys(remoteMe.deletedLogIds).forEach(k => {
+                        const rTs = Number(remoteMe.deletedLogIds[k]) || 0;
+                        if (rTs > (Number(mergedDel[k]) || 0)) mergedDel[k] = rTs;
+                    });
+                }
+                const trimmedDel = trimDeletedLogIds(mergedDel);
+                if (JSON.stringify(trimmedDel) !== JSON.stringify(p2Data.deletedLogIds || {})) {
+                    p2Data.deletedLogIds = trimmedDel;
+                    changed = true;
+                }
+
+                // Merge logs by id (honor tombstones; newest updatedAt/ts wins)
+                if (Array.isArray(remoteMe.logs)) {
+                    const byId = {};
+                    const treeTombs = (typeof state !== 'undefined' && state && state.tombstones) ? state.tombstones : {};
+                    const isLogDeleted = (l) => {
+                        if (!l || !l.id) return true;
+                        const ts = Number(l.updatedAt || l.ts) || 0;
+                        if ((Number(trimmedDel[l.id]) || 0) >= ts && trimmedDel[l.id]) return true;
+                        if (l.liveTreeId) {
+                            const rawTreeId = String(l.liveTreeId).replace(/^(live_|man_|qk_)/, '');
+                            if (rawTreeId && (Number(treeTombs[rawTreeId]) || 0) > ts) return true;
+                        }
+                        return false;
+                    };
+                    (p2Data.logs || []).concat(remoteMe.logs).forEach(l => {
+                        if (!l || !l.id || !/^\d{4}-\d{2}-\d{2}$/.test(String(l.dateKey || ''))) return;
+                        if (isLogDeleted(l)) return;
+                        const prev = byId[l.id];
+                        const lTs = Number(l.updatedAt || l.ts) || 0;
+                        const pTs = prev ? (Number(prev.updatedAt || prev.ts) || 0) : -1;
+                        if (!prev || lTs > pTs) {
+                            byId[l.id] = {
+                                id: String(l.id),
+                                dateKey: String(l.dateKey),
+                                categoryId: String(l.categoryId || 'study'),
+                                minutes: Math.max(1, Math.min(720, Number(l.minutes) || 25)),
+                                effort: String(l.effort || 'normal'),
+                                rating: Math.min(5, Math.max(1, Number(l.rating) || 3)),
+                                isLive: Boolean(l.isLive),
+                                note: String(l.note || '').slice(0, 120),
+                                points: Math.max(0, Math.round(Number(l.points) || 0)),
+                                liveTreeId: l.liveTreeId ? String(l.liveTreeId) : '',
+                                ts: Number(l.ts) || Date.now(),
+                                updatedAt: lTs || Date.now()
+                            };
+                        }
+                    });
+                    const mergedLogs = Object.values(byId).sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+                    const localSig = JSON.stringify((p2Data.logs || []).map(x => [x.id, x.points, x.updatedAt || x.ts || 0]));
+                    const mergedSig = JSON.stringify(mergedLogs.map(x => [x.id, x.points, x.updatedAt || x.ts || 0]));
+                    if (localSig !== mergedSig) {
+                        p2Data.logs = mergedLogs;
+                        changed = true;
+                        // If local device also had extra logs not on server, push merged set back after applying
+                        if (mergedLogs.length > remoteMe.logs.length) shouldPushBackMerged = true;
+                    }
+                    // Real logs now exist -> clear legacy fallback map
+                    if (p2Data.mySyncedDailyPointsFallback) {
+                        delete p2Data.mySyncedDailyPointsFallback;
+                        changed = true;
+                    }
+                } else if (remoteMe.dailyPoints && typeof remoteMe.dailyPoints === 'object') {
+                    // Legacy fallback before the other device upgrades and uploads logs[]
+                    const cleanFb = sanitizeRemoteDailyPoints(remoteMe.dailyPoints);
+                    if (JSON.stringify(cleanFb) !== JSON.stringify(p2Data.mySyncedDailyPointsFallback || {})) {
+                        p2Data.mySyncedDailyPointsFallback = cleanFb;
+                        changed = true;
+                    }
+                }
+
+                // Merge dailyReports (closed/bonusAwarded/restDay win monotonically)
+                if (remoteMe.dailyReports && typeof remoteMe.dailyReports === 'object') {
+                    if (!p2Data.dailyReports || typeof p2Data.dailyReports !== 'object') p2Data.dailyReports = {};
+                    let repChanged = false;
+                    Object.keys(remoteMe.dailyReports).forEach(k => {
+                        if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+                        const rr = remoteMe.dailyReports[k];
+                        if (!rr || typeof rr !== 'object') return;
+                        const lr = p2Data.dailyReports[k];
+                        const merged = {
+                            closed: Boolean((lr && lr.closed) || rr.closed),
+                            bonusAwarded: Boolean((lr && lr.bonusAwarded) || rr.bonusAwarded),
+                            restDay: Boolean((lr && lr.restDay) || rr.restDay),
+                            ts: Math.max(Number(lr && lr.ts) || 0, Number(rr.ts) || 0)
+                        };
+                        if (!lr || lr.closed !== merged.closed || lr.bonusAwarded !== merged.bonusAwarded || lr.restDay !== merged.restDay) {
+                            p2Data.dailyReports[k] = merged;
+                            repChanged = true;
+                        }
+                    });
+                    if (repChanged) changed = true;
+                }
+
+                // Merge restDaysByWeek
+                if (remoteMe.restDaysByWeek && typeof remoteMe.restDaysByWeek === 'object') {
+                    if (!p2Data.restDaysByWeek || typeof p2Data.restDaysByWeek !== 'object') p2Data.restDaysByWeek = {};
+                    let restChanged = false;
+                    Object.keys(remoteMe.restDaysByWeek).forEach(wk => {
+                        if (!p2Data.restDaysByWeek[wk] && remoteMe.restDaysByWeek[wk]) {
+                            p2Data.restDaysByWeek[wk] = String(remoteMe.restDaysByWeek[wk]);
+                            restChanged = true;
+                        }
+                    });
+                    if (restChanged) changed = true;
+                }
+
+                // Merge personal redemptions by id
+                if (Array.isArray(remoteMe.personalRedemptions)) {
+                    const sharedRd = (p2Data.redemptions || []).filter(r => r && r.scope === 'shared');
+                    const personalById = {};
+                    (p2Data.redemptions || []).filter(r => r && r.scope === 'personal')
+                        .concat(remoteMe.personalRedemptions.filter(r => r && r.id && r.scope === 'personal'))
+                        .forEach(r => { personalById[r.id] = r; });
+                    const mergedRd = sharedRd.concat(Object.values(personalById)).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                    if (mergedRd.length !== (p2Data.redemptions || []).length) {
+                        p2Data.redemptions = mergedRd;
+                        changed = true;
+                    }
+                }
+            }
+
+            // 2) PARTNER sync: read partner's points, dailyPoints & todayClosed
             const otherRole = myRole === 'p1'
                 ? (users.p2 ? 'p2' : Object.keys(users).find(k => k !== myRole))
                 : (myRole === 'p2'
@@ -19875,11 +20073,16 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                 syncLegacyCategoriesMap();
                 renderQuickAll();
                 renderVaultAndWheel();
+                if (typeof renderInlineDuoSummary === 'function') renderInlineDuoSummary();
+                if (typeof updateDayCloseBadge === 'function') updateDayCloseBadge();
                 if (window.fgP2SyncTaskForm) window.fgP2SyncTaskForm();
                 if (typeof renderPersonalCalendar === 'function') {
                     const calTab = document.getElementById('tabCalendarContent');
                     if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
                 }
+            }
+            if (shouldPushBackMerged) {
+                setTimeout(() => pushP2SyncNow(false), 300);
             }
         } catch (e) { /* ignore malformed */ } finally {
             isApplyingRemoteSync = false;
@@ -19906,13 +20109,13 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             });
         }
 
-        // Expose sync helper & immediately hydrate/push if Duo room is already connected
+        // Expose sync helper & hydrate from Duo room BEFORE pushing (prevents empty 2nd device overwriting server!)
         window.fgP2PushSyncNow = pushP2SyncNow;
         if (typeof duoState !== 'undefined' && duoState) {
-            if (duoState.roomData && duoState.roomData.p2) {
-                window.fgP2ApplyPartnerRoomSync(duoState.roomData);
+            if (duoState.roomData && typeof duoState.roomData === 'object' && Object.keys(duoState.roomData).length > 0) {
+                window.fgP2ApplyPartnerRoomSync(duoState.roomData, true);
             }
-            if (duoState.connected) {
+            if (duoState.connected && hasHydratedOwnP2) {
                 pushP2SyncNow(false);
             }
         }
@@ -21001,7 +21204,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             </div>
         </div>
         <!-- Tab 8: Apple StandBy Dotted World Clock with LIVE Solar Terminator & Yazd, Iran Pin -->
-        <div class="fg-sb-view is-right" data-sb-idx="7" style="position:relative;display:block;overflow:hidden;background:#000000;">
+        <div class="fg-sb-view is-right" data-sb-idx="7" style="position:absolute;inset:0;display:block;overflow:hidden;background:#000000;">
             <svg id="fgSbWorldSvg" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%;"></svg>
             <!-- Top-left target end-time badge (matching alarm spot in reference) -->
             <div style="position:absolute;top:max(10px,4dvh);left:max(12px,2vw);display:inline-flex;align-items:center;gap:5px;color:#f5f5f7;font-size:clamp(0.76rem,2.8dvh,0.96rem);font-weight:700;font-variant-numeric:tabular-nums;">
