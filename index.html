@@ -8345,6 +8345,9 @@
             state.graceMsRemaining = 300000;
             syncElapsedMs();
             state.lastTickTimestamp = Date.now();
+            if (typeof runMainInterval === 'function') runMainInterval();
+            if (typeof updateTimerReadout === 'function') updateTimerReadout();
+            if (typeof requestMobileWakeLock === 'function') requestMobileWakeLock();
             saveData(true);
             document.getElementById('graceOverlay').classList.add('hidden');
             updateSessionControls(false);
