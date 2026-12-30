@@ -7873,7 +7873,8 @@
             state.modalRating = 5;
             state.modalEffort = 'normal';
             document.getElementById('modalTreeEmoji').textContent = treeItem.emoji;
-            document.getElementById('modalTreeSubtitle').textContent = `${treeItem.speciesName} (${toPersianNum(treeItem.duration)} دقیقه) • ${treeItem.taskTitle}`;
+            const flowTag = (Number(treeItem.flowExtraMinutes) > 0) ? ` • +${toPersianNum(treeItem.flowExtraMinutes)}د فلو` : '';
+            document.getElementById('modalTreeSubtitle').textContent = `${treeItem.speciesName} (${toPersianNum(treeItem.duration)} دقیقه${flowTag}) • ${treeItem.taskTitle}`;
             document.getElementById('modalQuantityInput').value = '';
             document.getElementById('modalNoteInput').value = '';
             document.getElementById('modalSpacedRepCheckbox').checked = false;
@@ -8437,17 +8438,28 @@
                 }
             }
 
-            if (state.selectedDuration >= 90) {
+            const rawFlowExtraSec = Number(window.__fgPendingFlowExtraSec || 0);
+            window.__fgPendingFlowExtraSec = 0;
+            const flowExtraSec = rawFlowExtraSec > 0 ? Math.floor(rawFlowExtraSec) : 0;
+            const baseDurationMin = Math.max(1, Number(state.selectedDuration) || 25);
+            const totalDurationSec = baseDurationMin * 60 + flowExtraSec;
+            const totalDurationMin = Math.floor(totalDurationSec / 60); // e.g. 36:30 -> 36 min
+            const flowExtraMin = Math.max(0, totalDurationMin - baseDurationMin);
+
+            if (totalDurationMin >= 90) {
                 state.elixirs = (state.elixirs || 0) + 1;
                 showToast('🧪 پاداش پارت ۹۰ دقیقه‌ای: ۱ اکسیر حیات دریافت کردید!', 'indigo');
             }
 
-            const sAt = state.sessionStartedAtISO || new Date(Date.now() - state.selectedDuration * 60000).toISOString();
+            const sAt = state.sessionStartedAtISO || new Date(Date.now() - totalDurationSec * 1000).toISOString();
             const eAt = new Date().toISOString();
             const newTree = {
                 id: 'h_' + Date.now(),
                 date: state.selectedDate,
-                duration: state.selectedDuration,
+                duration: totalDurationMin,
+                plannedDuration: baseDurationMin,
+                flowExtraMinutes: flowExtraMin,
+                flowExtraSeconds: flowExtraSec,
                 speciesId: species.id,
                 speciesName: species.name,
                 emoji: species.emoji,
@@ -12141,7 +12153,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
         function fireEndSessionNotification(treeObj) {
             const title = 'پارت تمرکز تکمیل شد! 🎉';
-            const body = `${treeObj.emoji} ${treeObj.speciesName} (${toPersianNum(treeObj.duration)} دقیقه) در جزیره کاشته شد.`;
+            const flowNote = (Number(treeObj.flowExtraMinutes) > 0) ? ` شامل +${toPersianNum(treeObj.flowExtraMinutes)}د فلو` : '';
+            const body = `${treeObj.emoji} ${treeObj.speciesName} (${toPersianNum(treeObj.duration)} دقیقه${flowNote}) در جزیره کاشته شد.`;
             if (__fgSwReg && Notification.permission === 'granted') {
                 try { __fgSwReg.showNotification(title, { body }); return; } catch (e) {}
             }
@@ -13385,7 +13398,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     : `🌳 ${ntfyName} یک درخت کاشت!`;
                 const isPrevDay = Boolean(treeObj.date && typeof getTodayStr === 'function' && treeObj.date < getTodayStr());
                 const dayNote = isPrevDay ? ' • مربوط به روز قبل' : '';
-                sendDuoNtfy(actionTitle, `${treeObj.emoji} ${treeObj.taskTitle} (${treeObj.duration} دقیقه تکمیل شد${dayNote})`);
+                const flowNote = (Number(treeObj.flowExtraMinutes) > 0) ? ` • شامل +${treeObj.flowExtraMinutes}د فلو` : '';
+                sendDuoNtfy(actionTitle, `${treeObj.emoji} ${treeObj.taskTitle} (${treeObj.duration} دقیقه تکمیل شد${flowNote}${dayNote})`);
             }
         }
 
@@ -19414,7 +19428,11 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
         const otherCatMin = p2Data.logs.reduce((s, l) => (l && l.dateKey === entry.dateKey && l.categoryId === entry.categoryId && l.id !== entry.id) ? s + (Number(l.minutes) || 0) : s, 0);
         entry.effort = effort || 'normal';
         entry.rating = Math.min(5, Math.max(1, Number(rating) || 5));
-        if (extraNote && (!entry.note || entry.note === 'جلسهٔ زنده')) entry.note = String(extraNote).trim();
+        if (extraNote && (!entry.note || entry.note === 'جلسهٔ زنده')) {
+            const flw = Math.max(0, Number(entry.flowExtraMinutes) || 0);
+            const cleaned = String(extraNote).trim();
+            entry.note = flw > 0 ? `${cleaned} (+${p2Fa(flw)}د فلو)` : cleaned;
+        }
         const calc = calcWeightedPoints({
             minutes: entry.minutes,
             categoryId: entry.categoryId,
@@ -19440,11 +19458,13 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
     // Hook called from completeSessionSuccess()/saveSessionLogDetails() for live-timer sessions (+10% bonus)
     window.fgP2RecordLiveSession = function (item) {
         if (!item) return;
-        const minutes = Math.max(1, Number(item.duration || item.minutes || item.targetDuration || 25));
+        const minutes = Math.max(1, Math.floor(Number(item.duration || item.minutes || item.targetDuration || 25)));
         const catId = p2Data.categories.some(c => c.id === item.category) ? item.category : 'study';
-        const note = (item.taskTitle && item.taskTitle !== 'تمرکز آزاد')
+        const baseNote = (item.taskTitle && item.taskTitle !== 'تمرکز آزاد')
             ? item.taskTitle
             : (item.studyNote || item.speciesName || 'جلسهٔ زنده');
+        const flowExtraMin = Math.max(0, Math.floor(Number(item.flowExtraMinutes) || 0));
+        const note = flowExtraMin > 0 ? `${baseNote} (+${p2Fa(flowExtraMin)}د فلو)` : baseNote;
         // Prevent duplicate credit for the same completed tree item
         const liveTag = 'live_' + String(item.id || '');
         if (item.id && p2Data.logs.some(l => l.liveTreeId === liveTag)) return;
@@ -19460,6 +19480,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             note
         });
         entry.liveTreeId = liveTag;
+        if (flowExtraMin > 0) entry.flowExtraMinutes = flowExtraMin;
         saveP2Data(false);
         renderQuickAll();
         renderVaultAndWheel();
@@ -19467,7 +19488,8 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
             const calTab = document.getElementById('tabCalendarContent');
             if (calTab && !calTab.classList.contains('hidden')) renderPersonalCalendar();
         }
-        p2Toast(`⏱️ +${p2Fa(entry.points)} امتیاز (با ۱۰٪ بونوس تایمر زنده)`, 'emerald');
+        const flowToast = flowExtraMin > 0 ? ` شامل +${p2Fa(flowExtraMin)}د فلو` : '';
+        p2Toast(`⏱️ +${p2Fa(entry.points)} امتیاز برای ${p2Fa(minutes)} دقیقه${flowToast} (با ۱۰٪ بونوس تایمر زنده)`, 'emerald');
     };
 
     // Hook called from submitManualSession() for manual logs (no +10% live bonus, full parity)
@@ -20237,49 +20259,20 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
 
     function stopFlowAndComplete(origFn) {
         const extraSec = flowStartedAt ? Math.max(0, Math.floor((Date.now() - flowStartedAt) / 1000)) : 0;
-        const extraMin = Math.round(extraSec / 60);
         if (flowTimerId) { clearInterval(flowTimerId); flowTimerId = null; }
         flowStartedAt = 0;
         const banner = document.getElementById('fgP3FlowBanner');
         if (banner) banner.classList.remove('open');
 
-        // Credit extra overflow minutes to Phase 2 companion ledger (+10% live bonus)
-        if (extraMin >= 1 && window.fgP2 && typeof window.fgP2.calcWeightedPoints === 'function') {
-            try {
-                const d = window.fgP2.getData();
-                const dateKey = window.fgP2.getLogicalDateKey();
-                const catId = window.fgP3SelectedTimerCatId || 'study';
-                const alreadyMin = typeof window.fgP2.getLoggedMinutesForDate === 'function' ? window.fgP2.getLoggedMinutesForDate(dateKey) : 0;
-                const alreadyCatMin = typeof window.fgP2.getLoggedMinutesForDate === 'function' ? window.fgP2.getLoggedMinutesForDate(dateKey, catId) : 0;
-                const res = window.fgP2.calcWeightedPoints({
-                    minutes: extraMin,
-                    categoryId: catId,
-                    effort: 'deep',
-                    rating: 4,
-                    isLive: true,
-                    alreadyLoggedMinToday: alreadyMin,
-                    alreadyCatMinToday: alreadyCatMin
-                });
-                d.logs.unshift({
-                    id: 'flw_' + Date.now(),
-                    dateKey,
-                    categoryId: catId,
-                    minutes: extraMin,
-                    effort: 'deep',
-                    rating: 4,
-                    isLive: true,
-                    note: `زمان اضافهٔ حالت فلو (+${extraMin}د)`,
-                    points: res.points,
-                    ts: Date.now()
-                });
-                window.fgP2.save(false);
-            } catch (e) { /* keep completion safe */ }
-        }
-
+        // Pass exact overflow seconds to completeSessionSuccess() so the FULL floored duration
+        // (e.g. 30:00 + 6:30 = 36 min) is recorded ONCE across tree, calendar, vault, report & notifications
+        // with zero duplicate flw_ ledger entries and full live-session points (+10% bonus + effort/rating).
+        window.__fgPendingFlowExtraSec = extraSec;
         bypassingFlow = true;
         try {
             if (typeof origFn === 'function') origFn();
         } finally {
+            window.__fgPendingFlowExtraSec = 0;
             bypassingFlow = false;
         }
     }
