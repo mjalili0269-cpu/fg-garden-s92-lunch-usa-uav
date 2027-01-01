@@ -13832,10 +13832,20 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     if (tid) clearTimeout(tid);
                 }
             };
+            let proxyRes = null;
             try {
-                return await fetchTimed(proxyUrl);
+                proxyRes = await fetchTimed(proxyUrl);
+                // Fall back to direct ntfy.sh when Cloudflare shared egress IP is rate-limited (429) or failing (5xx)
+                if (proxyRes && proxyRes.ok) return proxyRes;
+                if (proxyRes && proxyRes.status >= 400 && proxyRes.status < 500 && proxyRes.status !== 429) return proxyRes;
             } catch (e1) {
+                proxyRes = null;
+            }
+            try {
                 return await fetchTimed(directUrl);
+            } catch (e2) {
+                if (proxyRes) return proxyRes;
+                throw e2;
             }
         }
 
@@ -13868,6 +13878,7 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                     const queue = loadNtfyOutbox();
                     if (!queue.length) break;
                     const item = queue[0];
+                    if (item.nextTryAt && Date.now() < item.nextTryAt) break;
                     const topic = normalizeNtfyTopic(item.topic || duoState.config.ntfyTopic);
                     if (!topic || (item.attempts || 0) >= 25) {
                         saveNtfyOutbox(loadNtfyOutbox().filter(x => x.id !== item.id));
@@ -13889,14 +13900,24 @@ html[data-theme="light"] .ft-trk{stroke:rgba(124,58,237,.14)}
                                 saveNtfyOutbox(loadNtfyOutbox().filter(x => x.id !== item.id));
                                 continue;
                             }
-                            throw new Error('HTTP ' + res.status);
+                            const retryAfterSec = res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('Retry-After')) : 0;
+                            const err = new Error('HTTP ' + res.status);
+                            err.status = res.status;
+                            err.retryAfterMs = (retryAfterSec > 0 && isFinite(retryAfterSec)) ? Math.min(1800000, retryAfterSec * 1000) : 0;
+                            throw err;
                         }
                         saveNtfyOutbox(loadNtfyOutbox().filter(x => x.id !== item.id));
                         sentCount++;
                         if (isDelayed) delayedSent++;
                     } catch (err) {
-                        const latest = loadNtfyOutbox().map(x => x.id === item.id ? { ...x, attempts: (x.attempts || 0) + 1 } : x);
+                        const nextAttempts = (item.attempts || 0) + 1;
+                        const expBackoff = Math.min(600000, 30000 * Math.pow(2, Math.min(5, nextAttempts - 1)));
+                        const waitMs = Math.max(expBackoff, (err && err.retryAfterMs) || 0);
+                        const latest = loadNtfyOutbox().map(x => x.id === item.id ? { ...x, attempts: nextAttempts, nextTryAt: Date.now() + waitMs } : x);
                         saveNtfyOutbox(latest);
+                        if (err && err.status === 429 && nextAttempts === 1 && typeof showToast === 'function') {
+                            showToast('⏳ محدودیت موقت ntfy (429) — اعلان در صف ذخیره شد و دوباره ارسال می‌شود', 'amber');
+                        }
                         break;
                     }
                 }
